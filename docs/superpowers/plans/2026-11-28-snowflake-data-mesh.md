@@ -12,7 +12,7 @@
 
 ## Status (update when handing over)
 
-- Tasks 1–4: complete (local state; no HCP/plan/apply in CI; Task 4 was re-planned for Standard edition: `2026-11-28-task4-governance-standard.md`). Tasks 5–7 complete; Tasks 8–12: not started. Resume at Task 8 (see `CLAUDE.md` for current rulings and open decisions).
+- Tasks 1–4: complete (local state; no HCP/plan/apply in CI; Task 4 was re-planned for Standard edition: `2026-11-28-task4-governance-standard.md`). Tasks 5–8 complete; Tasks 9–12: not started. Resume at Task 9 (see `CLAUDE.md` for current rulings and open decisions).
 
 ## Global Constraints
 
@@ -255,7 +255,7 @@ def test_secondary_roles_disabled(sf):
 
 ---
 
-### Task 8: Marketing consumer view
+### Task 8: Marketing consumer view  ✅ COMPLETE (2026-11-28)
 
 **Files:**
 - Create: `migrations/marketing/V1.0.0__reporting.sql`, `tests/smoke/test_08_marketing.py`
