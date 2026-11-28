@@ -1,7 +1,8 @@
 -- One-time bootstrap. Run by hand in Snowsight as ACCOUNTADMIN.
 -- Idempotent. Before running: replace <PUBLIC_KEY_BODY> and <ADMIN_USER>.
 --   <PUBLIC_KEY_BODY> = contents of svc_deployer.pub WITHOUT the BEGIN/END lines (single line)
---   <ADMIN_USER>      = your own Snowflake login name (SELECT CURRENT_USER())
+--   <ADMIN_USER>      = your own Snowflake user, EXACTLY as CURRENT_USER() returns it;
+--                       double-quote it if it has lowercase/special chars, e.g. "tuzhanskyi"
 -- NEVER commit the real values (repo is public).
 USE ROLE ACCOUNTADMIN;
 
@@ -30,7 +31,8 @@ GRANT CREATE DATABASE  ON ACCOUNT TO ROLE PLATFORM_ADMIN;
 GRANT CREATE WAREHOUSE ON ACCOUNT TO ROLE PLATFORM_ADMIN;
 GRANT APPLY TAG                ON ACCOUNT TO ROLE GOVERNANCE_ADMIN;
 GRANT APPLY MASKING POLICY     ON ACCOUNT TO ROLE GOVERNANCE_ADMIN;
-GRANT APPLY ROW ACCESS POLICY  ON ACCOUNT TO ROLE GOVERNANCE_ADMIN;
+-- NOTE: GRANT APPLY ROW ACCESS POLICY ON ACCOUNT is rejected on this trial ("Unsupported feature").
+-- Row access policies are applied via per-policy grants in migrations (Task 4) instead.
 GRANT EXECUTE TASK, EXECUTE MANAGED TASK ON ACCOUNT TO ROLE TASK_OPERATOR;
 GRANT EXECUTE DATA METRIC FUNCTION ON ACCOUNT TO ROLE DQ_OPERATOR;
 GRANT DATABASE ROLE SNOWFLAKE.DATA_METRIC_USER TO ROLE DQ_OPERATOR;
