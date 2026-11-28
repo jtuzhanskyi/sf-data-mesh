@@ -12,7 +12,7 @@
 
 ## Status (update when handing over)
 
-- Tasks 1–4: complete (local state; no HCP/plan/apply in CI; Task 4 was re-planned for Standard edition: `2026-11-28-task4-governance-standard.md`). Task 5 complete; Tasks 6–12: not started. Resume at Task 6 (see `CLAUDE.md` for current rulings and open decisions).
+- Tasks 1–4: complete (local state; no HCP/plan/apply in CI; Task 4 was re-planned for Standard edition: `2026-11-28-task4-governance-standard.md`). Tasks 5–6 complete; Tasks 7–12: not started. Resume at Task 7 (see `CLAUDE.md` for current rulings and open decisions).
 
 ## Global Constraints
 
