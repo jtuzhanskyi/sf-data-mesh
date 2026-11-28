@@ -10,6 +10,10 @@
 
 **Spec:** `docs/superpowers/specs/2026-11-28-snowflake-data-mesh-design.md`
 
+## Status (update when handing over)
+
+- Task 1: complete. Tasks 2–12: not started. Resume at Task 2 (see `CLAUDE.md` for current rulings and open decisions).
+
 ## Global Constraints
 
 - Source data only from `SNOWFLAKE_SAMPLE_DATA.TPCH_SF1`. No S3, no Cortex/AI (deferred).
@@ -65,7 +69,7 @@ docs/adr/000N-*.md, docs/roadmap.md, docs/interview-map.md
 
 ---
 
-### Task 1: Bootstrap identity, capability roles, smoke-test harness
+### Task 1: Bootstrap identity, capability roles, smoke-test harness  ✅ COMPLETE (2026-11-28; open items: step 1 edition probe unconfirmed, step 8 GitHub secrets)
 
 Manual-heavy: the human runs SQL in Snowsight and sets secrets; the agent writes files and verifies.
 
@@ -84,7 +88,7 @@ SHOW DATABASES LIKE 'SNOWFLAKE_SAMPLE_DATA';
 ```
 Expected: tag creation succeeds (Enterprise+). If it fails → re-register trial as Enterprise and restart. If sample DB missing → bootstrap creates it `FROM SHARE SFC_SAMPLES.SAMPLE_DATA`. Record org/account name: `SELECT CURRENT_ORGANIZATION_NAME(), CURRENT_ACCOUNT_NAME();`
 
-- [ ] **Step 2: Generate key pair (human, local)** — commands go in `bootstrap/README.md`:
+- [x] **Step 2: Generate key pair (human, local)** — commands go in `bootstrap/README.md`:
 
 ```bash
 mkdir -p ~/.snowflake/keys && cd ~/.snowflake/keys
@@ -92,7 +96,7 @@ openssl genrsa 2048 | openssl pkcs8 -topk8 -inform PEM -out svc_deployer.p8 -noc
 openssl rsa -in svc_deployer.p8 -pubout -out svc_deployer.pub
 ```
 
-- [ ] **Step 3: Write the failing smoke test** `tests/smoke/test_01_bootstrap.py`
+- [x] **Step 3: Write the failing smoke test** `tests/smoke/test_01_bootstrap.py`
 
 ```python
 def test_deployer_identity(sf):
@@ -110,17 +114,17 @@ def test_secondary_roles_disabled(sf):
 ```
 (Last assertion: adapt to the exact JSON the account returns; intent = no secondary roles active.)
 
-- [ ] **Step 4: Run to verify it fails** — `pytest -m smoke tests/smoke/test_01_bootstrap.py` → FAIL (auth error: user does not exist).
+- [x] **Step 4: Run to verify it fails** — `pytest -m smoke tests/smoke/test_01_bootstrap.py` → FAIL (auth error: user does not exist).
 
-- [ ] **Step 5: Write `bootstrap/01_bootstrap.sql`** implementing every object in Interfaces. Idempotent (`CREATE ... IF NOT EXISTS`, `CREATE OR REPLACE` only for the monitor). `SVC_DEPLOYER`: `TYPE=SERVICE, DEFAULT_ROLE=PLATFORM_ADMIN, DEFAULT_WAREHOUSE=WH_PLATFORM, DEFAULT_SECONDARY_ROLES=(), RSA_PUBLIC_KEY='<paste>'` (placeholder in repo; human pastes value at run time, never commits it). Also grant `PLATFORM_ADMIN`, `GOVERNANCE_ADMIN` and capability roles to the human admin user. Bootstrap also creates `WH_PLATFORM` (XSMALL, auto-suspend 60, owned by `PLATFORM_ADMIN`) because the deployer's default warehouse must exist; Terraform adopts it with an `import {}` block in Task 2.
+- [x] **Step 5: Write `bootstrap/01_bootstrap.sql`** implementing every object in Interfaces. Idempotent (`CREATE ... IF NOT EXISTS`, `CREATE OR REPLACE` only for the monitor). `SVC_DEPLOYER`: `TYPE=SERVICE, DEFAULT_ROLE=PLATFORM_ADMIN, DEFAULT_WAREHOUSE=WH_PLATFORM, DEFAULT_SECONDARY_ROLES=(), RSA_PUBLIC_KEY='<paste>'` (placeholder in repo; human pastes value at run time, never commits it). Also grant `PLATFORM_ADMIN`, `GOVERNANCE_ADMIN` and capability roles to the human admin user. Bootstrap also creates `WH_PLATFORM` (XSMALL, auto-suspend 60, owned by `PLATFORM_ADMIN`) because the deployer's default warehouse must exist; Terraform adopts it with an `import {}` block in Task 2.
 
-- [ ] **Step 6: Human runs the script in Snowsight as ACCOUNTADMIN.**
+- [x] **Step 6: Human runs the script in Snowsight as ACCOUNTADMIN.**
 
-- [ ] **Step 7: Run tests** — export env vars, `pip install -r requirements.txt`, `pytest -m smoke tests/smoke/test_01_bootstrap.py` → PASS.
+- [x] **Step 7: Run tests** — export env vars, `pip install -r requirements.txt`, `pytest -m smoke tests/smoke/test_01_bootstrap.py` → PASS.
 
 - [ ] **Step 8: HCP + GitHub setup (human)** — HCP org + workspace `sf-data-mesh-sandbox`, execution mode **Local**; user API token. GitHub secrets: `SNOWFLAKE_ORGANIZATION_NAME`, `SNOWFLAKE_ACCOUNT_NAME`, `SNOWFLAKE_PRIVATE_KEY`, `TF_API_TOKEN`; GitHub variables: `TF_CLOUD_ORGANIZATION`, `TF_WORKSPACE`, `TF_VAR_admin_user`.
 
-- [ ] **Step 9: Commit** — `git add bootstrap requirements.txt pytest.ini tests/smoke && git commit -m "feat: bootstrap deployer identity and smoke harness"`
+- [x] **Step 9: Commit** — `git add bootstrap requirements.txt pytest.ini tests/smoke && git commit -m "feat: bootstrap deployer identity and smoke harness"`
 
 ---
 

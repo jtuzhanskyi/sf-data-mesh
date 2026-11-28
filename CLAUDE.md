@@ -1,0 +1,45 @@
+# sf-data-mesh — project context for Claude Code
+
+Learning sandbox: a Snowflake data mesh (Sales + Customer producer domains, Marketing consumer) built for a
+customer interview on **2026-11-30**. Everything is deployed from this repo; no ClickOps except `bootstrap/`.
+
+## Read first
+1. `docs/superpowers/specs/2026-11-28-snowflake-data-mesh-design.md` — approved design (binding)
+2. `docs/superpowers/plans/2026-11-28-snowflake-data-mesh.md` — 12-task plan; see its Status block
+3. `docs/architecture/architecture.png` — architecture diagram (source `.excalidraw`)
+
+Execution style chosen: **native** (superpowers:executing-plans), commits go **straight to `main`** (no PRs) for now.
+Time-box: Tasks 1–8 must, 9–10 must for Sales, 11–12 optional.
+
+## Current status (2026-11-28)
+- **Task 1 complete**: `bootstrap/01_bootstrap.sql` run; `SVC_DEPLOYER` (key-pair) works; 5 bootstrap smoke tests pass.
+- **Next: Task 2** (Terraform foundation + CI). Blocked on the open decisions below.
+
+## Local setup (nothing secret is committed — repo is PUBLIC)
+- Python venv: `python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt` (system python3 is 3.8 — too old)
+- Env vars: `source ~/.snowflake/sf-data-mesh.env` (outside the repo; org/account names, user `SVC_DEPLOYER`, key path)
+- Private key: `~/.snowflake/keys/svc_deployer.p8` (never commit; `.gitignore` blocks `*.p8/*.pem/*.key`)
+- Live tests: `.venv/bin/pytest -m smoke tests/smoke -q`
+- Executor ledger lives in git-ignored `.superpowers/sdd/…/progress.md` (may be absent in a new session; this file + `git log` are the record)
+
+## Open decisions (ask the user before Task 2)
+1. **Terraform state backend** — options: (A) HCP Terraform free, state only (needs signup; plan's default),
+   (B) encrypted state as GitHub artifact (needs a private repo), (C) local state, apply from laptop, CI does only
+   fmt/validate. Recommended: start with C, revisit A/B. If not A, the plan's HCP bits change:
+   no `TF_API_TOKEN` / `TF_CLOUD_ORGANIZATION` / `TF_WORKSPACE`; `versions.tf` gets no `cloud {}` block; `ci.yml` drops `plan`;
+   `deploy.yml` drops `terraform apply` for C. Record the choice as an ADR (`docs/adr/0001-iac-split.md`).
+2. **Edition probe unconfirmed** — run in Snowsight as ACCOUNTADMIN:
+   `CREATE DATABASE IF NOT EXISTS EDITION_PROBE; CREATE TAG EDITION_PROBE.PUBLIC.T; DROP DATABASE EDITION_PROBE;`
+   If it fails the trial is Standard → tag masking / row access / DMFs impossible → re-register an Enterprise trial and re-run bootstrap.
+   Hint it may be Standard: `GRANT APPLY ROW ACCESS POLICY ON ACCOUNT` was rejected as "Unsupported feature".
+3. **GitHub secrets/variables** not yet confirmed set: secrets `SNOWFLAKE_ORGANIZATION_NAME`, `SNOWFLAKE_ACCOUNT_NAME`,
+   `SNOWFLAKE_PRIVATE_KEY`; variable `TF_VAR_admin_user` (+ HCP ones only if option A).
+
+## Rulings & gotchas so far
+- Human admin user is **lowercase `tuzhanskyi`** → must be double-quoted in SQL (`"tuzhanskyi"`) and in Terraform grants.
+- Dropped `GRANT APPLY ROW ACCESS POLICY ON ACCOUNT` from bootstrap (trial rejects it); Task 4 uses per-policy grants. Re-test in Task 4.
+- `SHOW GRANTS TO USER` columns: `created_on, privilege, granted_on, name, role, granted_to, …` — role name is index 3 (when `granted_on = 'ROLE'`).
+- Smoke fixture runs `USE SECONDARY ROLES NONE` on every query so masking/row policies behave per-role (plan Review Focus 1).
+- `WH_PLATFORM` was created by bootstrap; Task 2 must adopt it with an `import {}` block.
+- `~/.snowflake/connections.toml` points at a different (older partner) account — do not use it for this project.
+- All tasks are created SUSPENDED (trial credit protection); `RM_ACCOUNT` resource monitor = 20 credits/month.
