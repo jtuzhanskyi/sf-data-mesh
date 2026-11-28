@@ -128,7 +128,7 @@ def test_secondary_roles_disabled(sf):
 
 ---
 
-### Task 2: Terraform foundation, platform objects, CI/CD
+### Task 2: Terraform foundation, platform objects, CI/CD  ✅ COMPLETE (2026-11-28; local state, ADR 0001)
 
 **Files:**
 - Create: `terraform/versions.tf`, `terraform/variables.tf`, `terraform/platform.tf`, `.github/workflows/ci.yml`, `.github/workflows/deploy.yml`, `tests/smoke/test_02_platform.py`
@@ -148,7 +148,7 @@ def test_secondary_roles_disabled(sf):
 
 ---
 
-### Task 3: Domain module (Sales, Customer, Marketing) + cross-domain grants
+### Task 3: Domain module (Sales, Customer, Marketing) + cross-domain grants  ✅ COMPLETE (2026-11-28; ADR 0002)
 
 **Files:**
 - Create: `terraform/modules/domain/{main,variables,outputs}.tf`, `terraform/domains.tf`, `terraform/sharing.tf`, `tests/smoke/test_03_domains.py`
