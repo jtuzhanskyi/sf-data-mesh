@@ -1,0 +1,27 @@
+# Secrets — never commit (repo is PUBLIC)
+*.p8
+*.pem
+*.key
+rsa_key*
+.env
+.env.*
+*.tfvars
+!*.tfvars.example
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+.terraform.lock.hcl.bak
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+.claude/settings.local.json
