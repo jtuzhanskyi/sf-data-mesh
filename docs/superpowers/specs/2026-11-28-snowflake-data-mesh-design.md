@@ -184,6 +184,18 @@ docs/roadmap.md         rollout narrative for Q7
 8. **Observability & narrative** — ACCESS_HISTORY / lineage queries, ADRs, roadmap.
    Later: S3 ingestion, AI/Cortex.
 
+### 8.1 Time-box: interview on 2026-11-30 (2 days)
+
+| Priority | Phases | Depth |
+|---|---|---|
+| Must (day 1) | 0, 1, 2, 3 | Full: bootstrap, Terraform + CI, domain module, tags/masking/row policy |
+| Must (day 2 AM) | 4, 5 | Full for Sales; Customer reuses the same pattern (smaller) |
+| Must (day 2 PM) | 6, 7 (in-account) | Contracts + DMFs for 1 product; contract tool = lint + validate only (generation optional) |
+| Nice | 7 (org listing) | Provider-side attempt; documented if trial blocks it |
+| Nice | 8 | ADRs as short bullet notes + roadmap one-pager, written alongside each phase |
+
+Every phase ends in a working, demo-able state so the build can stop at any point.
+
 ## 9. Decided by the owner
 
 - Approach A (Terraform + schemachange) — 2026-11-28.
