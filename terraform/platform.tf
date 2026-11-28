@@ -52,3 +52,13 @@ resource "snowflake_grant_privileges_to_account_role" "gov_wh" {
     object_name = snowflake_warehouse.platform.name
   }
 }
+
+# schemachange change-history table for the governance target lives here.
+resource "snowflake_grant_privileges_to_account_role" "gov_schemachange" {
+  provider          = snowflake.security
+  account_role_name = "GOVERNANCE_ADMIN"
+  all_privileges    = true
+  on_schema {
+    schema_name = "\"${snowflake_database.platform.name}\".\"${snowflake_schema.platform["SCHEMACHANGE"].name}\""
+  }
+}
