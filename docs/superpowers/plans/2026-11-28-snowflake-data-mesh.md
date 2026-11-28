@@ -12,7 +12,7 @@
 
 ## Status (update when handing over)
 
-- Tasks 1–4: complete (local state; no HCP/plan/apply in CI; Task 4 was re-planned for Standard edition: `2026-11-28-task4-governance-standard.md`). Tasks 5–12: not started. Resume at Task 5 (see `CLAUDE.md` for current rulings and open decisions).
+- Tasks 1–4: complete (local state; no HCP/plan/apply in CI; Task 4 was re-planned for Standard edition: `2026-11-28-task4-governance-standard.md`). Task 5 complete; Tasks 6–12: not started. Resume at Task 6 (see `CLAUDE.md` for current rulings and open decisions).
 
 ## Global Constraints
 
@@ -191,7 +191,7 @@ def test_secondary_roles_disabled(sf):
 
 ---
 
-### Task 5: Sales RAW layer + incremental-load simulation
+### Task 5: Sales RAW layer + incremental-load simulation  ✅ COMPLETE (2026-11-28)
 
 **Files:**
 - Create: `migrations/sales/V1.0.0__raw_tables.sql`, `migrations/sales/V1.0.1__sp_load_next_batch.sql`, `tests/smoke/test_05_sales_raw.py`
