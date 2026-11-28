@@ -12,7 +12,7 @@
 
 ## Status (update when handing over)
 
-- Task 1: complete. Tasks 2–12: not started. Resume at Task 2 (see `CLAUDE.md` for current rulings and open decisions).
+- Tasks 1–2: complete (Task 2 with local state, no HCP/plan/apply in CI). Tasks 3–12: not started. Resume at Task 3 (see `CLAUDE.md` for current rulings and open decisions).
 
 ## Global Constraints
 

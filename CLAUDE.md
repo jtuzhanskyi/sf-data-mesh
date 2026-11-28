@@ -13,7 +13,9 @@ Time-box: Tasks 1–8 must, 9–10 must for Sales, 11–12 optional.
 
 ## Current status (2026-11-28)
 - **Task 1 complete**: `bootstrap/01_bootstrap.sql` run; `SVC_DEPLOYER` (key-pair) works; 5 bootstrap smoke tests pass.
-- **Next: Task 2** (Terraform foundation + CI). Blocked on the open decisions below.
+- **Task 2 complete** (2026-11-28): state backend = **C, local state** (ADR 0001); edition confirmed Enterprise. PLATFORM_DB, schemas, WH_PLATFORM (imported), GOVERNANCE_ADMIN grants applied; plan = No changes; smoke 8/8.
+- **Next: Task 3** (domain module). Run terraform locally: `export SNOWFLAKE_PRIVATE_KEY="$(cat $SNOWFLAKE_PRIVATE_KEY_PATH)"; terraform -chdir=terraform plan`. The import {} block for WH_PLATFORM can be removed once convenient.
+- Not pushed yet: CI/deploy workflows need GitHub secrets `SNOWFLAKE_ORGANIZATION_NAME`, `SNOWFLAKE_ACCOUNT_NAME`, `SNOWFLAKE_PRIVATE_KEY` before `deploy.yml` can go green.
 
 ## Local setup (nothing secret is committed — repo is PUBLIC)
 - Python venv: `python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt` (system python3 is 3.8 — too old)
@@ -22,7 +24,7 @@ Time-box: Tasks 1–8 must, 9–10 must for Sales, 11–12 optional.
 - Live tests: `.venv/bin/pytest -m smoke tests/smoke -q`
 - Executor ledger lives in git-ignored `.superpowers/sdd/…/progress.md` (may be absent in a new session; this file + `git log` are the record)
 
-## Open decisions (ask the user before Task 2)
+## Open decisions (1 and 2 resolved; see status)
 1. **Terraform state backend** — options: (A) HCP Terraform free, state only (needs signup; plan's default),
    (B) encrypted state as GitHub artifact (needs a private repo), (C) local state, apply from laptop, CI does only
    fmt/validate. Recommended: start with C, revisit A/B. If not A, the plan's HCP bits change:
