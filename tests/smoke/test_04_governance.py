@@ -95,10 +95,13 @@ def test_region_allowed_matrix(sf, role, region, expected):
 
 
 def test_mapping_table_is_central_owned(sf):
-    with pytest.raises(snowflake.connector.errors.ProgrammingError):
-        sf(f"SELECT * FROM {GOV}.REGION_ACCESS", role="MARKETING_ENGINEER")
-    with pytest.raises(snowflake.connector.errors.ProgrammingError):
-        sf(f"INSERT INTO {GOV}.REGION_ACCESS VALUES ('CUSTOMER_ENGINEER', 'ASIA')", role="CUSTOMER_ENGINEER")
+    # give each role its own warehouse and match the error, so a missing warehouse can't mask a bad grant
+    denied = "(?i)not authorized|insufficient privileges"
+    with pytest.raises(snowflake.connector.errors.ProgrammingError, match=denied):
+        sf(f"SELECT * FROM {GOV}.REGION_ACCESS", role="MARKETING_ENGINEER", warehouse="WH_MARKETING")
+    with pytest.raises(snowflake.connector.errors.ProgrammingError, match=denied):
+        sf(f"INSERT INTO {GOV}.REGION_ACCESS VALUES ('CUSTOMER_ENGINEER', 'ASIA')",
+           role="CUSTOMER_ENGINEER", warehouse="WH_CUSTOMER")
 
 
 def test_end_to_end_secure_view_probe(sf):
@@ -134,3 +137,15 @@ def test_secondary_roles_all_defeats_masking(_conn):
     finally:
         cur.execute("USE SECONDARY ROLES NONE")
         cur.close()
+
+
+def test_function_replace_keeps_grants():
+    """Review fix: R__ scripts re-run only when their own checksum changes, so editing a function body
+    must not wipe the USAGE grants given by R__grants.sql (CREATE OR REPLACE ... COPY GRANTS)."""
+    import pathlib
+    import re
+
+    sql = pathlib.Path("migrations/governance/R__functions.sql").read_text()
+    stmts = re.findall(r"CREATE OR REPLACE[^$]*?AS\s*\$\$", sql, flags=re.S)
+    assert len(stmts) == 2
+    assert all("COPY GRANTS" in s for s in stmts)

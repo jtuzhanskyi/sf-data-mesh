@@ -38,8 +38,13 @@ def sf(_conn):
         cur = _conn.cursor()
         try:
             cur.execute(f"USE ROLE {role}")
-            if warehouse:
-                cur.execute(f"USE WAREHOUSE {warehouse}")
+            # always reset: the warehouse must not carry over between tests/roles
+            # Domain roles always get their own warehouse (no carry-over between tests); other roles
+            # (SECURITYADMIN, capability roles, ...) may lack warehouse USAGE, so leave the session's.
+            domain = role.split("_")[0]
+            wh = warehouse or (f"WH_{domain}" if domain in ("SALES", "CUSTOMER", "MARKETING") else None)
+            if wh:
+                cur.execute(f"USE WAREHOUSE {wh}")
             cur.execute("USE SECONDARY ROLES NONE")
             cur.execute(sql)
             return cur.fetchall()
