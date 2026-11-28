@@ -1,0 +1,250 @@
+{
+  "$defs": {
+    "Column": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "type": {
+          "title": "Type",
+          "type": "string"
+        },
+        "nullable": {
+          "title": "Nullable",
+          "type": "boolean"
+        },
+        "pii": {
+          "default": "NONE",
+          "enum": [
+            "NONE",
+            "IDENTIFIER",
+            "CONTACT"
+          ],
+          "title": "Pii",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "nullable"
+      ],
+      "title": "Column",
+      "type": "object"
+    },
+    "QualityRule": {
+      "additionalProperties": false,
+      "properties": {
+        "metric": {
+          "enum": [
+            "NULL_COUNT",
+            "DUPLICATE_COUNT",
+            "FRESHNESS",
+            "ROW_COUNT",
+            "NEGATIVE_REVENUE_COUNT"
+          ],
+          "title": "Metric",
+          "type": "string"
+        },
+        "column": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Column"
+        },
+        "columns": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Columns"
+        },
+        "max": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max"
+        },
+        "min": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min"
+        },
+        "max_seconds": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Seconds"
+        },
+        "custom": {
+          "default": false,
+          "title": "Custom",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "metric"
+      ],
+      "title": "QualityRule",
+      "type": "object"
+    },
+    "Sla": {
+      "additionalProperties": false,
+      "properties": {
+        "freshness_hours": {
+          "exclusiveMinimum": 0,
+          "title": "Freshness Hours",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "freshness_hours"
+      ],
+      "title": "Sla",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "apiVersion": {
+      "const": "v1",
+      "title": "Apiversion",
+      "type": "string"
+    },
+    "kind": {
+      "const": "DataProduct",
+      "title": "Kind",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "domain": {
+      "enum": [
+        "SALES",
+        "CUSTOMER",
+        "MARKETING"
+      ],
+      "title": "Domain",
+      "type": "string"
+    },
+    "owner": {
+      "title": "Owner",
+      "type": "string"
+    },
+    "version": {
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "title": "Version",
+      "type": "string"
+    },
+    "description": {
+      "title": "Description",
+      "type": "string"
+    },
+    "object": {
+      "pattern": "^[A-Z_]+\\.[A-Z_]+\\.[A-Z_]+$",
+      "title": "Object",
+      "type": "string"
+    },
+    "backing_table": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Z_]+\\.[A-Z_]+\\.[A-Z_]+$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Backing Table"
+    },
+    "sla": {
+      "$ref": "#/$defs/Sla"
+    },
+    "tier": {
+      "enum": [
+        "GOLD",
+        "SILVER",
+        "BRONZE"
+      ],
+      "title": "Tier",
+      "type": "string"
+    },
+    "columns": {
+      "items": {
+        "$ref": "#/$defs/Column"
+      },
+      "minItems": 1,
+      "title": "Columns",
+      "type": "array"
+    },
+    "quality": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/QualityRule"
+      },
+      "title": "Quality",
+      "type": "array"
+    },
+    "consumers": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Consumers",
+      "type": "array"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "name",
+    "domain",
+    "owner",
+    "version",
+    "description",
+    "object",
+    "sla",
+    "tier",
+    "columns"
+  ],
+  "title": "Contract",
+  "type": "object"
+}

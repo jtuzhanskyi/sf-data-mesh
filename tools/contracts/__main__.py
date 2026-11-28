@@ -33,13 +33,16 @@ def _connect(domain: str):
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) < 2 or argv[0] not in ("lint", "validate", "schema"):
+    if not argv or argv[0] not in ("lint", "validate", "schema"):
         print("usage: python -m tools.contracts {lint|validate} <contracts-dir> | schema", file=sys.stderr)
         return 2
     cmd = argv[0]
     if cmd == "schema":
         print(json.dumps(Contract.model_json_schema(), indent=2))
         return 0
+    if len(argv) < 2:
+        print("missing contracts dir", file=sys.stderr)
+        return 2
     files = _files(argv[1])
     errors = lint(files)
     if cmd == "validate" and not errors:
