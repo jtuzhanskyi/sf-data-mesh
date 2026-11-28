@@ -32,12 +32,14 @@ def _conn():
 
 @pytest.fixture
 def sf(_conn):
-    """run(sql, role='PLATFORM_ADMIN') -> list[tuple]"""
+    """run(sql, role='PLATFORM_ADMIN', warehouse=None) -> list[tuple]"""
 
-    def run(sql: str, role: str = "PLATFORM_ADMIN"):
+    def run(sql: str, role: str = "PLATFORM_ADMIN", warehouse: str | None = None):
         cur = _conn.cursor()
         try:
             cur.execute(f"USE ROLE {role}")
+            if warehouse:
+                cur.execute(f"USE WAREHOUSE {warehouse}")
             cur.execute("USE SECONDARY ROLES NONE")
             cur.execute(sql)
             return cur.fetchall()
