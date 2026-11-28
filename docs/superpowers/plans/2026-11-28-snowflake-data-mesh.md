@@ -12,7 +12,7 @@
 
 ## Status (update when handing over)
 
-- Tasks 1–4: complete (local state; no HCP/plan/apply in CI; Task 4 was re-planned for Standard edition: `2026-11-28-task4-governance-standard.md`). Tasks 5–6 complete; Tasks 7–12: not started. Resume at Task 7 (see `CLAUDE.md` for current rulings and open decisions).
+- Tasks 1–4: complete (local state; no HCP/plan/apply in CI; Task 4 was re-planned for Standard edition: `2026-11-28-task4-governance-standard.md`). Tasks 5–7 complete; Tasks 8–12: not started. Resume at Task 8 (see `CLAUDE.md` for current rulings and open decisions).
 
 ## Global Constraints
 
@@ -230,7 +230,7 @@ def test_secondary_roles_disabled(sf):
 
 ---
 
-### Task 7: Customer domain — stream-triggered task, PII tags, masking, row access
+### Task 7: Customer domain — stream-triggered task, PII tags, masking, row access  ✅ COMPLETE (2026-11-28)
 
 **Files:**
 - Create: `migrations/customer/V1.0.0__raw.sql`, `V1.0.1__curated_and_mart.sql`, `V1.0.2__stream_task.sql`, `V1.0.3__governance_apply.sql`, `V1.0.4__product_view.sql`, `tests/smoke/test_07_customer.py`
