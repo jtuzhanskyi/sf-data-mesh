@@ -14,7 +14,8 @@ Time-box: Tasks 1–8 must, 9–10 must for Sales, 11–12 optional.
 ## Current status (2026-11-28)
 - **Task 1 complete**: `bootstrap/01_bootstrap.sql` run; `SVC_DEPLOYER` (key-pair) works; 5 bootstrap smoke tests pass.
 - **Task 2 complete** (2026-11-28): state backend = **C, local state** (ADR 0001); edition confirmed Enterprise. PLATFORM_DB, schemas, WH_PLATFORM (imported), GOVERNANCE_ADMIN grants applied; plan = No changes; smoke 8/8.
-- **Next: Task 3** (domain module). Run terraform locally: `export SNOWFLAKE_PRIVATE_KEY="$(cat $SNOWFLAKE_PRIVATE_KEY_PATH)"; terraform -chdir=terraform plan`. The import {} block for WH_PLATFORM can be removed once convenient.
+- **Task 3 complete** (2026-11-28): domain module + Sales/Customer/Marketing + sharing.tf applied locally (111+8 resources); plan = No changes; smoke 18/18. Ruling: PRODUCT_RW = USAGE + CREATE VIEW only (PRODUCT holds only views); future-grant resources use the security provider (need MANAGE GRANTS).
+- **Next: Task 4** (governance). Run terraform locally: `export SNOWFLAKE_PRIVATE_KEY="$(cat $SNOWFLAKE_PRIVATE_KEY_PATH)"; terraform -chdir=terraform plan`. The import {} block for WH_PLATFORM can be removed once convenient.
 - Not pushed yet: CI/deploy workflows need GitHub secrets `SNOWFLAKE_ORGANIZATION_NAME`, `SNOWFLAKE_ACCOUNT_NAME`, `SNOWFLAKE_PRIVATE_KEY` before `deploy.yml` can go green.
 
 ## Local setup (nothing secret is committed — repo is PUBLIC)
