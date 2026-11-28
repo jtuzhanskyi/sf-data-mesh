@@ -10,4 +10,4 @@ Status: accepted (2026-11-28)
 - Future grants need MANAGE GRANTS, so those resources use the `SECURITYADMIN` provider alias; databases, schemas and warehouses are owned by `PLATFORM_ADMIN`; tables, views, streams and tasks are owned by `<D>_ENGINEER` (created by migrations).
 - Production variant: per-domain service users instead of one `SVC_DEPLOYER` holding every `<D>_ENGINEER`.
 - Marketing gets only `TASK_OPERATOR` (no `SAMPLE_READER`): otherwise it could read raw TPC-H and bypass Customer masking/row policies. All consumers get warehouse USAGE; Marketing's consumer reads `REPORTING` via `REPORTING_R`.
-- Caveat: the sample-data share grants USAGE to `PUBLIC`, so withholding `SAMPLE_READER` from Marketing does not block raw TPC-H reads; closing it needs an ACCOUNTADMIN `REVOKE IMPORTED PRIVILEGES ... FROM ROLE PUBLIC` in bootstrap.
+- The sample-data share grants USAGE to `PUBLIC`; `bootstrap/02_revoke_public_sample.sql` (ACCOUNTADMIN, run once) revokes it so only `SAMPLE_READER` can read raw TPC-H. Marketing therefore reaches data only via `PRODUCT_R` (smoke-tested).

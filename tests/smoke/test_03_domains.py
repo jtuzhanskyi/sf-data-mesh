@@ -56,10 +56,12 @@ def test_producers_cannot_reach_each_other(sf):
             sf(f"USE SCHEMA {blocked}", role=role)
 
 
-def test_marketing_has_no_sample_reader_role(sf):
-    # SNOWFLAKE_SAMPLE_DATA is also granted to PUBLIC by the share, so this is least-privilege hygiene,
-    # not a hard block (see docs/adr/0002). A bootstrap-level REVOKE from PUBLIC would close it.
+def test_marketing_cannot_read_raw_sample_data(sf):
+    # Needs bootstrap/02_revoke_public_sample.sql (SAMPLE_DATA is otherwise granted to PUBLIC).
     assert ("ROLE", "MARKETING_ENGINEER") not in _grantees(sf, "SAMPLE_READER")
+    assert sf("SELECT COUNT(*) FROM SNOWFLAKE_SAMPLE_DATA.TPCH_SF1.REGION", role="SALES_ENGINEER")[0][0] == 5
+    with pytest.raises(snowflake.connector.errors.ProgrammingError, match=DENIED):
+        sf("SELECT COUNT(*) FROM SNOWFLAKE_SAMPLE_DATA.TPCH_SF1.REGION", role="MARKETING_ENGINEER")
 
 
 @pytest.mark.parametrize("d", ["SALES", "CUSTOMER", "MARKETING"])
