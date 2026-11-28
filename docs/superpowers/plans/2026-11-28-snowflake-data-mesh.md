@@ -12,7 +12,7 @@
 
 ## Status (update when handing over)
 
-- Tasks 1–3: complete (local state; no HCP/plan/apply in CI). Tasks 4–12: not started. Resume at Task 4 (see `CLAUDE.md` for current rulings and open decisions).
+- Tasks 1–4: complete (local state; no HCP/plan/apply in CI; Task 4 was re-planned for Standard edition: `2026-11-28-task4-governance-standard.md`). Tasks 5–12: not started. Resume at Task 5 (see `CLAUDE.md` for current rulings and open decisions).
 
 ## Global Constraints
 
@@ -171,7 +171,7 @@ def test_secondary_roles_disabled(sf):
 
 ---
 
-### Task 4: Governance — tags, tag-based masking, row access policy
+### Task 4: Governance — tags, tag-based masking, row access policy  ✅ COMPLETE (2026-11-28) — SUPERSEDED by `2026-11-28-task4-governance-standard.md` (Standard edition: functions instead of policies; ADR 0003). The text below is the original Enterprise design, kept for reference.
 
 **Files:**
 - Create: `terraform/modules/governance/{main,variables,outputs}.tf`, `terraform/governance.tf`, `migrations/governance/V1.0.0__region_access.sql`, `tests/smoke/test_04_governance.py`
@@ -249,7 +249,7 @@ def test_secondary_roles_disabled(sf):
   - `CALL SP_SIMULATE_CUSTOMER_CHANGES(50)` → stream has data; `CALL CURATED.SP_MERGE_CUSTOMER()` → stream empty; mart row count unchanged (150000).
   - `T_MERGE_CUSTOMER` state `suspended`, `condition` contains `STREAM_HAS_DATA`.
 - [ ] **Step 2: Run** → FAIL.
-- [ ] **Step 3: Implement.** If the dynamic-role masking body fails at query time, switch to the fallback body in the governance module (Task 4) in the same PR.
+- [ ] **Step 3: Implement.** *(Standard-edition amendment, see Task 4 plan)* — no masking/row access policies: `V1.0.3__governance_apply.sql` applies **tags only**; the PRODUCT view `CUSTOMER_DB.PRODUCT.CUSTOMER_PROFILE` wraps `PHONE`, `ADDRESS`, `CUSTOMER_NAME` in `PLATFORM_DB.GOVERNANCE.MASK_PII_STRING(col,'CUSTOMER')` and filters `WHERE PLATFORM_DB.GOVERNANCE.REGION_ALLOWED(REGION_NAME)`. Add `test_pii_tag_coverage`: every column of `MART_CUSTOMER_PROFILE` whose `PII` tag ≠ `NONE` (from `INFORMATION_SCHEMA.TAG_REFERENCES_ALL_COLUMNS`) is wrapped in `MASK_PII_STRING` in `GET_DDL('VIEW','CUSTOMER_DB.PRODUCT.CUSTOMER_PROFILE')`. Skip the `ADD ROW ACCESS POLICY` interface line.
 - [ ] **Step 4: PR → merge → deploy → smoke PASS.**
 - [ ] **Step 5: Commit.**
 
@@ -318,6 +318,8 @@ def test_secondary_roles_disabled(sf):
 ---
 
 ### Task 10: DMFs, quality monitoring view, contract registry (Sales product)
+
+> **Standard-edition note:** DMFs are unavailable (`CREATE DATA METRIC FUNCTION` → "Unsupported feature"). Re-plan before starting: contract-driven SQL checks writing a results table instead.
 
 **Files:**
 - Create: `migrations/sales/V1.2.0__dmf.sql`, `migrations/platform/V1.0.0__monitoring.sql`, `migrations/platform/R__contract_registry.sql`, `tests/smoke/test_10_quality.py`

@@ -29,6 +29,6 @@ jobs:
           [ -n "$KEY_SECRET" ] || { echo "::error::SNOWFLAKE_PRIVATE_KEY secret missing"; exit 1; }
           printf '%s\n' "$KEY_SECRET" > "$RUNNER_TEMP/k.p8"
           echo "SNOWFLAKE_PRIVATE_KEY_PATH=$RUNNER_TEMP/k.p8" >> "$GITHUB_ENV"
-      # Terraform is applied locally (ADR 0001, state is local).
-      # Task 4 adds: scripts/deploy_migrations.sh (schemachange) before smoke.
+      # Terraform is applied locally (ADR 0001, state is local); it must already have been applied locally before this runs.
+      - run: scripts/deploy_migrations.sh
       - run: pytest -m smoke tests/smoke -q

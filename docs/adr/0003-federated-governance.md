@@ -1,0 +1,11 @@
+# ADR 0003 — Federated governance on Standard edition
+
+Status: accepted (2026-11-28)
+
+- **Central ownership, federated application.** `GOVERNANCE_ADMIN` owns the tags, the `REGION_ACCESS` mapping table and the mask/filter functions in `PLATFORM_DB.GOVERNANCE`. Domain engineers can only *apply* tags (`APPLY` on each tag) and *call* the functions from their own PRODUCT views. Policy lives in one place; enforcement is applied by the domains.
+- **Standard edition has no masking or row access policies** (`CREATE ROW ACCESS POLICY` → "Unsupported feature"). Masking and row filtering are therefore done by `SECURE` SQL functions inside PRODUCT secure views: `MASK_PII_STRING(val, owner_domain)` (unmasked for `<D>_ENGINEER` and above, NULL stays NULL) and `REGION_ALLOWED(region)` (`CUSTOMER_ENGINEER` and above see all; otherwise only regions mapped to a role in the session; NULL region or unmapped role = deny).
+- **No bypass path.** `PRODUCT` holds only secure views and consumers receive only `PRODUCT_R` (ADR 0002), so consumers can reach data only through views. Consumers lack `USAGE` on the functions and `SELECT` on the mapping table; the view owner's rights cover the lookup (smoke-tested end to end with a probe view).
+- **Trade-off: convention, not engine enforcement.** Nothing forces a view author to call the functions. Compensating control: Task 7 adds a tag-coverage test (every column tagged `PII` ≠ `NONE` must be wrapped in `MASK_PII_STRING` in the PRODUCT view DDL).
+- **Known limitation: secondary roles.** `IS_ROLE_IN_SESSION` is true for every role when `USE SECONDARY ROLES ALL` is active, which defeats masking (characterization test `test_secondary_roles_all_defeats_masking`). Mitigated by `DEFAULT_SECONDARY_ROLES = ()` on the deployer and `USE SECONDARY ROLES NONE` in the test fixture.
+- **What Enterprise would add:** tag-based masking policies applied automatically by tag, row access policies bound to the table (no view convention), `ACCESS_HISTORY` for audit/lineage, and native data metric functions.
+- Mapping data is declarative: `R__region_access_seed.sql` (`INSERT OVERWRITE`) is re-applied whenever it changes; functions are `R__` scripts. No fallback from the plan was needed (UDF subquery and view-owner privileges worked).
