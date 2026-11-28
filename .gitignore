@@ -25,3 +25,6 @@ __pycache__/
 .idea/
 .vscode/
 .claude/settings.local.json
+
+# Executor scratch
+.superpowers/

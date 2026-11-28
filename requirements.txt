@@ -1,0 +1,6 @@
+snowflake-connector-python>=3.12,<4
+cryptography>=42
+pytest>=8,<9
+pyyaml>=6
+pydantic>=2,<3
+schemachange>=4,<5
