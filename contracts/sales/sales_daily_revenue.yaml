@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: DataProduct
+name: sales_daily_revenue
+domain: SALES
+owner: sales-team
+version: 1.0.0
+description: Daily net revenue and order counts by nation and order priority.
+object: SALES_DB.PRODUCT.SALES_DAILY_REVENUE
+backing_table: SALES_DB.CURATED.MART_DAILY_REVENUE
+sla: { freshness_hours: 24 }
+tier: GOLD
+# Secure-view column metadata reports every column as nullable; non-null is enforced by quality rules.
+columns:
+  - { name: ORDER_DATE, type: DATE, nullable: true, pii: NONE }
+  - { name: NATION_KEY, type: NUMBER, nullable: true, pii: NONE }
+  - { name: ORDER_PRIORITY, type: TEXT, nullable: true, pii: NONE }
+  - { name: ORDER_COUNT, type: NUMBER, nullable: true, pii: NONE }
+  - { name: NET_REVENUE, type: NUMBER, nullable: true, pii: NONE }
+  - { name: LAST_REFRESHED_AT, type: TIMESTAMP_LTZ, nullable: true, pii: NONE }
+quality:
+  - { metric: NULL_COUNT, column: ORDER_DATE, max: 0 }
+  - { metric: DUPLICATE_COUNT, columns: [ORDER_DATE, NATION_KEY, ORDER_PRIORITY], max: 0 }
+  - { metric: FRESHNESS, column: LAST_REFRESHED_AT, max_seconds: 86400 }
+  - { metric: ROW_COUNT, min: 1 }
+  - { metric: NEGATIVE_REVENUE_COUNT, column: NET_REVENUE, max: 0, custom: true }
+consumers: [MARKETING]

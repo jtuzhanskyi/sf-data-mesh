@@ -33,6 +33,5 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -r requirements.txt
-      - name: Unit tests (skipped until tests/unit exists, Task 9)
-        run: |
-          if [ -d tests/unit ]; then pytest tests/unit -q; else echo "no unit tests yet"; fi
+      - run: pytest tests/unit -q
+      - run: python -m tools.contracts lint contracts/

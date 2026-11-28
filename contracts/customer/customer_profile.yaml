@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: DataProduct
+name: customer_profile
+domain: CUSTOMER
+owner: customer-team
+version: 1.0.0
+description: Customer master profile; PII columns are masked for non-owner roles and rows are region-filtered.
+object: CUSTOMER_DB.PRODUCT.CUSTOMER_PROFILE
+backing_table: CUSTOMER_DB.CURATED.MART_CUSTOMER_PROFILE
+sla: { freshness_hours: 24 }
+tier: SILVER
+columns:
+  - { name: CUSTOMER_KEY, type: NUMBER, nullable: false, pii: NONE }
+  - { name: CUSTOMER_NAME, type: TEXT, nullable: true, pii: IDENTIFIER }
+  - { name: PHONE, type: TEXT, nullable: true, pii: CONTACT }
+  - { name: ADDRESS, type: TEXT, nullable: true, pii: CONTACT }
+  - { name: MARKET_SEGMENT, type: TEXT, nullable: true, pii: NONE }
+  - { name: NATION_KEY, type: NUMBER, nullable: true, pii: NONE }
+  - { name: NATION_NAME, type: TEXT, nullable: true, pii: NONE }
+  - { name: REGION_NAME, type: TEXT, nullable: true, pii: NONE }
+  - { name: ACCOUNT_BALANCE, type: NUMBER, nullable: true, pii: NONE }
+  - { name: LAST_REFRESHED_AT, type: TIMESTAMP_LTZ, nullable: true, pii: NONE }
+quality:
+  - { metric: NULL_COUNT, column: CUSTOMER_KEY, max: 0 }
+  - { metric: DUPLICATE_COUNT, column: CUSTOMER_KEY, max: 0 }
+  - { metric: ROW_COUNT, min: 1 }
+consumers: [MARKETING]

@@ -32,3 +32,4 @@ jobs:
       # Terraform is applied locally (ADR 0001, state is local); it must already have been applied locally before this runs.
       - run: scripts/deploy_migrations.sh
       - run: pytest -m smoke tests/smoke -q
+      - run: python -m tools.contracts validate contracts/
