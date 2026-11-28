@@ -4,7 +4,8 @@ output "database_name" {
 
 output "product_reader_role" {
   description = "Fully-qualified PRODUCT_R database role (null when the domain has no PRODUCT layer)."
-  value       = local.has_product ? local.product_r_fqn : null
+  # Built from the resource (not a string) so cross-domain grants depend on the role existing.
+  value = local.has_product ? "\"${snowflake_database_role.product_r[0].database}\".\"${snowflake_database_role.product_r[0].name}\"" : null
 }
 
 output "engineer_role" {

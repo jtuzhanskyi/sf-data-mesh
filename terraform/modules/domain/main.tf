@@ -18,7 +18,7 @@ locals {
   consumer     = "${var.name}_CONSUMER"
   rw_layers    = toset([for l in var.layers : l if l != "PRODUCT"])
   table_privs  = ["SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE"]
-  create_privs = ["CREATE TABLE", "CREATE VIEW", "CREATE STREAM", "CREATE TASK", "CREATE PROCEDURE", "CREATE FUNCTION"]
+  create_privs = ["CREATE TABLE", "CREATE VIEW", "CREATE STREAM", "CREATE TASK", "CREATE PROCEDURE", "CREATE FUNCTION", "CREATE DATA METRIC FUNCTION"]
 }
 
 # ---------------- objects (owned by PLATFORM_ADMIN) ----------------
@@ -100,6 +100,16 @@ resource "snowflake_grant_privileges_to_account_role" "engineer_wh" {
   provider          = snowflake.security
   account_role_name = snowflake_account_role.engineer.name
   privileges        = ["USAGE", "OPERATE"]
+  on_account_object {
+    object_type = "WAREHOUSE"
+    object_name = snowflake_warehouse.this.name
+  }
+}
+
+resource "snowflake_grant_privileges_to_account_role" "consumer_wh" {
+  provider          = snowflake.security
+  account_role_name = snowflake_account_role.consumer.name
+  privileges        = ["USAGE"]
   on_account_object {
     object_type = "WAREHOUSE"
     object_name = snowflake_warehouse.this.name
@@ -273,4 +283,56 @@ resource "snowflake_grant_database_role" "product_r_to_consumer" {
   database_role_name = local.product_r_fqn
   parent_role_name   = snowflake_account_role.consumer.name
   depends_on         = [snowflake_database_role.product_r]
+}
+
+# Consumer domains (no PRODUCT layer) expose REPORTING to their own consumer role.
+locals {
+  has_reporting = contains(var.layers, "REPORTING")
+  reporting_fqn = "\"${local.db}\".\"REPORTING_R\""
+}
+
+resource "snowflake_database_role" "reporting_r" {
+  count    = local.has_reporting ? 1 : 0
+  database = snowflake_database.this.name
+  name     = "REPORTING_R"
+}
+
+resource "snowflake_grant_privileges_to_database_role" "reporting_r_db" {
+  count              = local.has_reporting ? 1 : 0
+  database_role_name = local.reporting_fqn
+  privileges         = ["USAGE"]
+  on_database        = snowflake_database.this.name
+  depends_on         = [snowflake_database_role.reporting_r]
+}
+
+resource "snowflake_grant_privileges_to_database_role" "reporting_r_schema" {
+  count              = local.has_reporting ? 1 : 0
+  database_role_name = local.reporting_fqn
+  privileges         = ["USAGE"]
+  on_schema {
+    schema_name = local.q_schema["REPORTING"]
+  }
+  depends_on = [snowflake_database_role.reporting_r, snowflake_schema.this]
+}
+
+resource "snowflake_grant_privileges_to_database_role" "reporting_r_future_views" {
+  provider           = snowflake.security # future grants need MANAGE GRANTS
+  count              = local.has_reporting ? 1 : 0
+  database_role_name = local.reporting_fqn
+  privileges         = ["SELECT"]
+  on_schema_object {
+    future {
+      object_type_plural = "VIEWS"
+      in_schema          = local.q_schema["REPORTING"]
+    }
+  }
+  depends_on = [snowflake_database_role.reporting_r, snowflake_schema.this]
+}
+
+resource "snowflake_grant_database_role" "reporting_r_to_consumer" {
+  provider           = snowflake.security
+  count              = local.has_reporting ? 1 : 0
+  database_role_name = local.reporting_fqn
+  parent_role_name   = snowflake_account_role.consumer.name
+  depends_on         = [snowflake_database_role.reporting_r]
 }

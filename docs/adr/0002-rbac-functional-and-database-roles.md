@@ -4,8 +4,10 @@ Status: accepted (2026-11-28)
 
 - **Functional roles** per domain (`<D>_OWNER` > `<D>_ENGINEER` > `<D>_CONSUMER`) model *who you are*; the chain hangs under `PLATFORM_ADMIN` so the platform team can always intervene.
 - **Database roles** (`RAW_RW`, `CURATED_RW`, `PRODUCT_RW`, `PRODUCT_R`) model *what you can touch*. They live inside the domain DB, so they move with it (clone, share, rename) and keep account-level role sprawl low.
-- Privileges are granted to database roles only; functional roles just collect them. Adding a layer = one database role, no changes to users.
+- Data privileges are granted to database roles; functional roles collect them. Warehouse, change-history schema and capability roles are granted directly to the functional role. Names are DB-scoped (`RAW_RW`, not `SALES_RAW_RW`) because the database already qualifies them. Adding a layer = one database role, no changes to users.
 - **`PRODUCT_R` is the only grant that crosses a domain boundary** (`sharing.tf`). Consumers get USAGE on DB + PRODUCT schema + SELECT on (future) views, nothing in RAW/CURATED — enforced by a smoke test.
 - `PRODUCT` holds only secure views, so `PRODUCT_RW` gets just CREATE VIEW (not tables); backing tables live in CURATED.
-- Future grants need MANAGE GRANTS, so those resources use the `SECURITYADMIN` provider alias; objects stay owned by `PLATFORM_ADMIN`.
+- Future grants need MANAGE GRANTS, so those resources use the `SECURITYADMIN` provider alias; databases, schemas and warehouses are owned by `PLATFORM_ADMIN`; tables, views, streams and tasks are owned by `<D>_ENGINEER` (created by migrations).
 - Production variant: per-domain service users instead of one `SVC_DEPLOYER` holding every `<D>_ENGINEER`.
+- Marketing gets only `TASK_OPERATOR` (no `SAMPLE_READER`): otherwise it could read raw TPC-H and bypass Customer masking/row policies. All consumers get warehouse USAGE; Marketing's consumer reads `REPORTING` via `REPORTING_R`.
+- Caveat: the sample-data share grants USAGE to `PUBLIC`, so withholding `SAMPLE_READER` from Marketing does not block raw TPC-H reads; closing it needs an ACCOUNTADMIN `REVOKE IMPORTED PRIVILEGES ... FROM ROLE PUBLIC` in bootstrap.
