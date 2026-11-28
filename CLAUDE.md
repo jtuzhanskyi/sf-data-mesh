@@ -18,9 +18,9 @@ Time-box: Tasks 1–8 must, 9–10 must for Sales, 11–12 optional.
 - Review of Task 3 fixed: output dependency, Marketing without SAMPLE_READER, consumer warehouse USAGE, REPORTING_R, CREATE DATA METRIC FUNCTION. PUBLIC revoke on sample data done (bootstrap/02, run 2026-11-28). Engineer USAGE on PLATFORM_DB.GOVERNANCE for tag use: done in Task 4. Tags with ALLOWED_VALUES confirmed working on Standard.
 - **BLOCKER found 2026-11-28:** `CREATE ROW ACCESS POLICY` and `CREATE DATA METRIC FUNCTION` fail with "Unsupported feature" as PLATFORM_ADMIN, so the account is NOT Enterprise (the tag probe passes on Standard). Tasks 4 (RAP/tag masking), 7, 10 need an Enterprise trial re-registration + bootstrap re-run (see Open decision 2).
 - **DECISION 2026-11-28: stay on Standard edition.** Masking/row access policies, DMFs (and likely ACCESS_HISTORY) are unavailable; scope cuts/substitutes to be decided before Task 4 (proposal: tags kept; masking + row filter implemented inside secure views via IS_ROLE_IN_SESSION + a region mapping table; DMFs replaced by contract-driven SQL checks writing a results table; ADRs document what Enterprise would add).
-- **Task 4 complete** (2026-11-28, plan `docs/superpowers/plans/2026-11-28-task4-governance-standard.md`, ADR 0003): 5 tags + APPLY grants (Terraform `modules/governance`), `PLATFORM_DB.GOVERNANCE.REGION_ACCESS` + secure functions `MASK_PII_STRING(val, owner_domain)` / `REGION_ALLOWED(region)` (schemachange `migrations/governance`, `R__` scripts), `scripts/deploy_migrations.sh`; smoke 25/25 in test_04. Ruling: masking/row filter by convention inside PRODUCT secure views (call the functions); Task 7 adds a PII tag-coverage test. Consumers have no direct function/table access (view-owner rights).
+- **Task 4 complete** (2026-11-28, plan `docs/superpowers/plans/2026-11-28-task4-governance-standard.md`, ADR 0003): 5 tags + APPLY grants (Terraform `modules/governance`), `PLATFORM_DB.GOVERNANCE.REGION_ACCESS` + secure functions `MASK_PII_STRING(val, owner_domain)` / `REGION_ALLOWED(region)` (schemachange `migrations/governance`, `R__` scripts), `scripts/deploy_migrations.sh`; smoke 52/52 total (26 in test_04); final review done, deferred minors listed in ADR-adjacent ledger notes (REGION_ALLOWED hardcodes CUSTOMER_ENGINEER, ADR wording on view-owner rights, CUSTOMER_ENGINEER's SELECT on REGION_ACCESS is unnecessary). Ruling: masking/row filter by convention inside PRODUCT secure views (call the functions); Task 7 adds a PII tag-coverage test. Consumers have no direct function/table access (view-owner rights).
 - **Next: Task 5** (Sales RAW + load simulation). Task 7 uses the Task 4 functions instead of policies (see amendments in the Task 4 plan); Task 10 (DMFs) needs its own Standard adaptation. Run terraform locally: `export SNOWFLAKE_PRIVATE_KEY="$(cat $SNOWFLAKE_PRIVATE_KEY_PATH)"; terraform -chdir=terraform plan`. Migrations: `source ~/.snowflake/sf-data-mesh.env; scripts/deploy_migrations.sh`. The import {} block for WH_PLATFORM can be removed once convenient.
-- Not pushed yet: CI/deploy workflows need GitHub secrets `SNOWFLAKE_ORGANIZATION_NAME`, `SNOWFLAKE_ACCOUNT_NAME`, `SNOWFLAKE_PRIVATE_KEY` before `deploy.yml` can go green.
+- Pushed to `origin/main` (2026-11-28); GitHub secrets set; `deploy.yml` green (schemachange runs: 0 applied / 4 skipped on redeploy, smoke 52/52). **Pending (human, ACCOUNTADMIN):** run `bootstrap/03_admin_secondary_roles.sql` so Snowsight demos as `"tuzhanskyi"` don't leak masking via secondary roles.
 
 ## Local setup (nothing secret is committed — repo is PUBLIC)
 - Python venv: `python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt` (system python3 is 3.8 — too old)
@@ -29,7 +29,7 @@ Time-box: Tasks 1–8 must, 9–10 must for Sales, 11–12 optional.
 - Live tests: `.venv/bin/pytest -m smoke tests/smoke -q`
 - Executor ledger lives in git-ignored `.superpowers/sdd/…/progress.md` (may be absent in a new session; this file + `git log` are the record)
 
-## Open decisions (1 and 2 resolved; see status)
+## Open decisions (all resolved; see status)
 1. **Terraform state backend** — options: (A) HCP Terraform free, state only (needs signup; plan's default),
    (B) encrypted state as GitHub artifact (needs a private repo), (C) local state, apply from laptop, CI does only
    fmt/validate. Recommended: start with C, revisit A/B. If not A, the plan's HCP bits change:
@@ -39,7 +39,7 @@ Time-box: Tasks 1–8 must, 9–10 must for Sales, 11–12 optional.
    `CREATE DATABASE IF NOT EXISTS EDITION_PROBE; CREATE TAG EDITION_PROBE.PUBLIC.T; DROP DATABASE EDITION_PROBE;`
    If it fails the trial is Standard → tag masking / row access / DMFs impossible → re-register an Enterprise trial and re-run bootstrap.
    Hint it may be Standard: `GRANT APPLY ROW ACCESS POLICY ON ACCOUNT` was rejected as "Unsupported feature".
-3. **GitHub secrets/variables** not yet confirmed set: secrets `SNOWFLAKE_ORGANIZATION_NAME`, `SNOWFLAKE_ACCOUNT_NAME`,
+3. **GitHub secrets/variables** — RESOLVED 2026-11-28 (secrets set, deploy green). Were: secrets `SNOWFLAKE_ORGANIZATION_NAME`, `SNOWFLAKE_ACCOUNT_NAME`,
    `SNOWFLAKE_PRIVATE_KEY`; variable `TF_VAR_admin_user` (+ HCP ones only if option A).
 
 ## Rulings & gotchas so far
