@@ -8,7 +8,7 @@ def test_deployer_identity(sf):
 
 
 def test_deployer_has_roles(sf):
-    granted = {r[1] for r in sf("SHOW GRANTS TO USER SVC_DEPLOYER", role="SECURITYADMIN")}
+    granted = {r[3] for r in sf("SHOW GRANTS TO USER SVC_DEPLOYER", role="SECURITYADMIN") if r[2] == "ROLE"}
     assert {"PLATFORM_ADMIN", "GOVERNANCE_ADMIN", "SECURITYADMIN"} <= granted
 
 
