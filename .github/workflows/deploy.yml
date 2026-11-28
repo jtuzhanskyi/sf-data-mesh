@@ -16,6 +16,7 @@ jobs:
       SNOWFLAKE_ORGANIZATION_NAME: ${{ secrets.SNOWFLAKE_ORGANIZATION_NAME }}
       SNOWFLAKE_ACCOUNT_NAME: ${{ secrets.SNOWFLAKE_ACCOUNT_NAME }}
       SNOWFLAKE_USER: SVC_DEPLOYER
+      KEY_SECRET: ${{ secrets.SNOWFLAKE_PRIVATE_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,7 +26,8 @@ jobs:
       - name: Write deployer key
         run: |
           umask 077
-          echo "${{ secrets.SNOWFLAKE_PRIVATE_KEY }}" > "$RUNNER_TEMP/k.p8"
+          [ -n "$KEY_SECRET" ] || { echo "::error::SNOWFLAKE_PRIVATE_KEY secret missing"; exit 1; }
+          printf '%s\n' "$KEY_SECRET" > "$RUNNER_TEMP/k.p8"
           echo "SNOWFLAKE_PRIVATE_KEY_PATH=$RUNNER_TEMP/k.p8" >> "$GITHUB_ENV"
       # Terraform is applied locally (ADR 0001, state is local).
       # Task 4 adds: scripts/deploy_migrations.sh (schemachange) before smoke.

@@ -9,10 +9,12 @@ def test_platform_db_schemas(sf):
 
 
 def test_wh_platform_config(sf):
-    # SHOW WAREHOUSES columns: name, state, type, size, ..., auto_suspend (index 10)
+    # SHOW WAREHOUSES columns: name(0) state type size(3) running queued is_default is_current auto_suspend(8) auto_resume(9)
     row = sf("SHOW WAREHOUSES LIKE 'WH_PLATFORM'")[0]
+    assert row[0] == "WH_PLATFORM"
     assert row[3].replace("-", "").upper() == "XSMALL"
-    assert 60 in [c for c in row if isinstance(c, int)] or "60" in [str(c) for c in row]
+    assert int(row[8]) == 60
+    assert str(row[9]).lower() == "true"
 
 
 def test_governance_admin_can_use_schema(sf):
