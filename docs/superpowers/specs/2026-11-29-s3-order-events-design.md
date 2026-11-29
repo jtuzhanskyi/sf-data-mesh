@@ -1,6 +1,6 @@
 # S3 order-events data product in the Sales domain (external table) — design
 
-Status: draft for approval (2026-11-29). Extends the approved design `2026-11-28-snowflake-data-mesh-design.md`,
+Status: implemented (2026-11-29); see plan and ADR 0007. Extends the approved design `2026-11-28-snowflake-data-mesh-design.md`,
 which deferred S3 ingestion. Covers interview **Question 4**: *How would you expose S3 data in Snowflake and share
 data between domains?* (external tables vs loading; VARIANT for flexible JSON).
 

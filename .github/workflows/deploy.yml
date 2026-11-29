@@ -16,6 +16,7 @@ jobs:
       SNOWFLAKE_ORGANIZATION_NAME: ${{ secrets.SNOWFLAKE_ORGANIZATION_NAME }}
       SNOWFLAKE_ACCOUNT_NAME: ${{ secrets.SNOWFLAKE_ACCOUNT_NAME }}
       SNOWFLAKE_USER: SVC_DEPLOYER
+      S3_BUCKET_NAME: ${{ secrets.S3_BUCKET_NAME }}
       KEY_SECRET: ${{ secrets.SNOWFLAKE_PRIVATE_KEY }}
     steps:
       - uses: actions/checkout@v4
