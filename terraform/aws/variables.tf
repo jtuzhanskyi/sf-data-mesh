@@ -29,3 +29,9 @@ variable "snowflake_sqs_arn" {
   type        = string
   default     = ""
 }
+
+variable "snowflake_pipe_sqs_arn" {
+  description = "notification_channel of SHIPMENTS_PIPE (SHOW PIPES). Empty until the pipe exists; if unset on apply the pipe notification is removed."
+  type        = string
+  default     = ""
+}

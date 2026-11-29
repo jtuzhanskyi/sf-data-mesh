@@ -1,5 +1,6 @@
 locals {
-  prefix = "sales/order_events"
+  prefix           = "sales/order_events"
+  shipments_prefix = "sales/shipments"
 }
 
 resource "aws_s3_bucket" "events" {
@@ -23,7 +24,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "events" {
   }
 }
 
-# Role assumed by the Snowflake storage integration (read-only on the order-events prefix).
+# Role assumed by the Snowflake storage integration (read-only on the order-events and shipments prefixes).
 data "aws_iam_policy_document" "trust" {
   statement {
     actions = ["sts:AssumeRole"]
@@ -47,7 +48,7 @@ resource "aws_iam_role" "snowflake" {
 data "aws_iam_policy_document" "read" {
   statement {
     actions   = ["s3:GetObject", "s3:GetObjectVersion"]
-    resources = ["${aws_s3_bucket.events.arn}/${local.prefix}/*"]
+    resources = ["${aws_s3_bucket.events.arn}/${local.prefix}/*", "${aws_s3_bucket.events.arn}/${local.shipments_prefix}/*"]
   }
   statement {
     actions   = ["s3:ListBucket"]
@@ -55,7 +56,7 @@ data "aws_iam_policy_document" "read" {
     condition {
       test     = "StringLike"
       variable = "s3:prefix"
-      values   = ["${local.prefix}/*"]
+      values   = ["${local.prefix}/*", "${local.shipments_prefix}/*"]
     }
   }
 }
@@ -66,13 +67,28 @@ resource "aws_iam_role_policy" "read" {
   policy = data.aws_iam_policy_document.read.json
 }
 
-# Auto-refresh of the external table (creates AND removals, so deleted files leave its file list): S3 events -> Snowflake-owned SQS queue (only once its ARN is known).
+# One notification resource per bucket, two Snowflake-owned SQS queues with disjoint prefixes (only once their ARNs are known):
+# - order events: external table auto-refresh (creates AND removals, so deleted files leave its file list)
+# - shipments: Snowpipe auto-ingest (creates only)
 resource "aws_s3_bucket_notification" "events" {
-  count  = var.snowflake_sqs_arn == "" ? 0 : 1
+  count  = (var.snowflake_sqs_arn == "" && var.snowflake_pipe_sqs_arn == "") ? 0 : 1
   bucket = aws_s3_bucket.events.id
-  queue {
-    queue_arn     = var.snowflake_sqs_arn
-    events        = ["s3:ObjectCreated:*", "s3:ObjectRemoved:*"]
-    filter_prefix = "${local.prefix}/"
+
+  dynamic "queue" {
+    for_each = var.snowflake_sqs_arn == "" ? [] : [var.snowflake_sqs_arn]
+    content {
+      queue_arn     = queue.value
+      events        = ["s3:ObjectCreated:*", "s3:ObjectRemoved:*"]
+      filter_prefix = "${local.prefix}/"
+    }
+  }
+
+  dynamic "queue" {
+    for_each = var.snowflake_pipe_sqs_arn == "" ? [] : [var.snowflake_pipe_sqs_arn]
+    content {
+      queue_arn     = queue.value
+      events        = ["s3:ObjectCreated:*"]
+      filter_prefix = "${local.shipments_prefix}/"
+    }
   }
 }

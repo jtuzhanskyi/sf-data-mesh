@@ -10,8 +10,8 @@ resource "snowflake_storage_integration_aws" "sales_s3" {
   enabled                   = true
   storage_provider          = "S3"
   storage_aws_role_arn      = "arn:aws:iam::${var.aws_account_id}:role/${local.s3_role_name}"
-  storage_allowed_locations = ["s3://${var.s3_bucket_name}/sales/order_events/"]
-  comment                   = "Sales order events landing zone (external table)."
+  storage_allowed_locations = ["s3://${var.s3_bucket_name}/sales/order_events/", "s3://${var.s3_bucket_name}/sales/shipments/"]
+  comment                   = "Sales landing zones: order events (external table) and shipments (Snowpipe)."
 }
 
 # Sales' engineer role may create stages on this integration; nobody else.

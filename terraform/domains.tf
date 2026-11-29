@@ -1,8 +1,8 @@
 module "sales" {
   source = "./modules/domain"
   name   = "SALES"
-  # External stage/table over S3 order events (Task S1); only Sales needs them.
-  extra_create_privileges = ["CREATE STAGE", "CREATE FILE FORMAT", "CREATE EXTERNAL TABLE"]
+  # External stage/table over S3 order events (Task S1) and Snowpipe over shipments; only Sales needs them.
+  extra_create_privileges = ["CREATE STAGE", "CREATE FILE FORMAT", "CREATE EXTERNAL TABLE", "CREATE PIPE"]
   admin_user              = var.admin_user
   deployer_user           = var.deployer_user
   providers = {
