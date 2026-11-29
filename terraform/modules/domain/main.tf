@@ -18,7 +18,7 @@ locals {
   consumer     = "${var.name}_CONSUMER"
   rw_layers    = toset([for l in var.layers : l if l != "PRODUCT"])
   table_privs  = ["SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE"]
-  create_privs = ["CREATE TABLE", "CREATE VIEW", "CREATE STREAM", "CREATE TASK", "CREATE PROCEDURE", "CREATE FUNCTION", "CREATE DATA METRIC FUNCTION"]
+  create_privs = concat(["CREATE TABLE", "CREATE VIEW", "CREATE STREAM", "CREATE TASK", "CREATE PROCEDURE", "CREATE FUNCTION", "CREATE DATA METRIC FUNCTION"], var.extra_create_privileges)
 }
 
 # ---------------- objects (owned by PLATFORM_ADMIN) ----------------

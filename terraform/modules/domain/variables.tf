@@ -23,3 +23,9 @@ variable "capability_roles" {
   type    = list(string)
   default = ["TASK_OPERATOR", "DQ_OPERATOR", "SAMPLE_READER"]
 }
+
+variable "extra_create_privileges" {
+  description = "Additional CREATE privileges granted to the RW roles on every non-PRODUCT schema (e.g. CREATE STAGE)."
+  type        = list(string)
+  default     = []
+}

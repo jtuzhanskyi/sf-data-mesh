@@ -34,3 +34,6 @@ export SNOWFLAKE_USER=SVC_DEPLOYER       SNOWFLAKE_PRIVATE_KEY_PATH=~/.snowflake
 - HCP org + workspace `sf-data-mesh-sandbox`, execution mode **Local**; create a user API token.
 - GitHub secrets: `SNOWFLAKE_ORGANIZATION_NAME`, `SNOWFLAKE_ACCOUNT_NAME`, `SNOWFLAKE_PRIVATE_KEY` (contents of the `.p8`), `TF_API_TOKEN`.
 - GitHub variables: `TF_CLOUD_ORGANIZATION`, `TF_WORKSPACE`, `TF_VAR_admin_user`.
+
+## 4. Storage integration privilege (S3 order events)
+Run `04_storage_integration.sql` as ACCOUNTADMIN: grants `CREATE INTEGRATION` to `PLATFORM_ADMIN` so Terraform can create `SALES_S3_INT`.

@@ -1,8 +1,10 @@
 module "sales" {
-  source        = "./modules/domain"
-  name          = "SALES"
-  admin_user    = var.admin_user
-  deployer_user = var.deployer_user
+  source = "./modules/domain"
+  name   = "SALES"
+  # External stage/table over S3 order events (Task S1); only Sales needs them.
+  extra_create_privileges = ["CREATE STAGE", "CREATE FILE FORMAT", "CREATE EXTERNAL TABLE"]
+  admin_user              = var.admin_user
+  deployer_user           = var.deployer_user
   providers = {
     snowflake          = snowflake
     snowflake.security = snowflake.security

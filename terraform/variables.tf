@@ -8,3 +8,13 @@ variable "deployer_user" {
   type    = string
   default = "SVC_DEPLOYER"
 }
+
+variable "aws_account_id" {
+  description = "AWS account ID that hosts the S3 bucket and IAM role (from TF_VAR_aws_account_id; never committed)."
+  type        = string
+}
+
+variable "s3_bucket_name" {
+  description = "Globally unique S3 bucket for Sales order events (from TF_VAR_s3_bucket_name; never committed)."
+  type        = string
+}
