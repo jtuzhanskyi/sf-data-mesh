@@ -12,8 +12,8 @@ The trial org has a single account (`SHOW ORGANIZATION ACCOUNTS` returned nothin
   Created by `migrations/platform/V1.1.0__sales_share.sql` as `PLATFORM_ADMIN`
   (`SALES_ENGINEER` has no `CREATE SHARE`; domains do not self-publish yet).
 - Organization listing `SALES_DAILY_REVENUE_LISTING` is defined by `listings/sales_daily_revenue.yaml`
-  and created by `scripts/create_listing.py` (no Terraform resource exists). Created **unpublished**;
-  `--publish` makes it visible to the org.
+  and created by `scripts/create_listing.py` (no Terraform resource exists). Created **unpublished** by default (`PUBLISH=FALSE REVIEW=FALSE`); publishing requires review, so the script omits `REVIEW=FALSE` for
+  `--publish`. Published 2026-11-29.
 - Admin prerequisites (human, once): `GRANT CREATE SHARE` and `GRANT CREATE ORGANIZATION LISTING ON ACCOUNT TO ROLE PLATFORM_ADMIN`.
 
 ## Consequences / limits
