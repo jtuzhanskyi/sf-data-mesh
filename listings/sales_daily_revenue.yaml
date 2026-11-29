@@ -1,0 +1,31 @@
+# Organization listing manifest for the SALES_DAILY_REVENUE data product.
+# Source of truth for the contract: contracts/sales/sales_daily_revenue.yaml
+title: "Sales Daily Revenue"
+subtitle: "Daily net revenue and order counts by nation and order priority"
+description: |
+  Gold-tier data product owned by the Sales domain (sales-team).
+  Grain: ORDER_DATE x NATION_KEY x ORDER_PRIORITY. Refreshed daily; freshness SLA 24 hours.
+  Contract: contracts/sales/sales_daily_revenue.yaml in the sf-data-mesh repo.
+  Access is read-only through a secure view; no raw or curated tables are exposed.
+organization_profile: INTERNAL
+organization_targets:
+  access:
+    - all_internal_accounts: true
+locations:
+  access_regions:
+    - name: "PUBLIC.AWS_EU_CENTRAL_1"
+support_contact: "https://example.com/sales-team"  # placeholder: replace with domain team contact
+approver_contact: "https://example.com/sales-team"
+usage_examples:
+  - title: "Revenue by nation, last 30 days"
+    description: "Net revenue and order count per nation."
+    query: |
+      SELECT NATION_KEY, SUM(NET_REVENUE) AS NET_REVENUE, SUM(ORDER_COUNT) AS ORDERS
+      FROM SALES_DB.PRODUCT.SALES_DAILY_REVENUE
+      WHERE ORDER_DATE >= DATEADD(day, -30, (SELECT MAX(ORDER_DATE) FROM SALES_DB.PRODUCT.SALES_DAILY_REVENUE))
+      GROUP BY NATION_KEY ORDER BY NET_REVENUE DESC;
+  - title: "Revenue by order priority"
+    description: "Monthly trend split by priority."
+    query: |
+      SELECT DATE_TRUNC('month', ORDER_DATE) AS MONTH, ORDER_PRIORITY, SUM(NET_REVENUE) AS NET_REVENUE
+      FROM SALES_DB.PRODUCT.SALES_DAILY_REVENUE GROUP BY 1, 2 ORDER BY 1, 2;
