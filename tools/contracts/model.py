@@ -37,7 +37,7 @@ class QualityRule(_Strict):
 class Contract(_Strict):
     apiVersion: Literal["v1"]
     kind: Literal["DataProduct"]
-    name: str
+    name: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
     domain: Literal["SALES", "CUSTOMER", "MARKETING"]
     owner: str
     version: str = Field(pattern=r"^\d+\.\d+\.\d+$")

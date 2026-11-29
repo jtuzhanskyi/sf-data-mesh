@@ -35,3 +35,4 @@ jobs:
       - run: pip install -r requirements.txt
       - run: pytest tests/unit -q
       - run: python -m tools.contracts lint contracts/
+      - run: python -m tools.contracts generate contracts/ --check

@@ -3,6 +3,7 @@ import os
 import sys
 from pathlib import Path
 
+from .generate import generate
 from .lint import lint
 from .model import Contract, load
 from .validate import diff_schema, fetch_columns
@@ -33,8 +34,8 @@ def _connect(domain: str):
 
 
 def main(argv: list[str]) -> int:
-    if not argv or argv[0] not in ("lint", "validate", "schema"):
-        print("usage: python -m tools.contracts {lint|validate} <contracts-dir> | schema", file=sys.stderr)
+    if not argv or argv[0] not in ("lint", "validate", "schema", "generate"):
+        print("usage: python -m tools.contracts {lint|validate} <contracts-dir> | generate <contracts-dir> [--check] | schema", file=sys.stderr)
         return 2
     cmd = argv[0]
     if cmd == "schema":
@@ -45,6 +46,16 @@ def main(argv: list[str]) -> int:
         return 2
     files = _files(argv[1])
     errors = lint(files)
+    if cmd == "generate":
+        if errors:
+            for e in errors:
+                print(f"ERROR {e}")
+            return 1
+        check = "--check" in argv
+        paths = generate(Path(argv[1]), Path.cwd(), check)
+        for p in paths:
+            print(f"{'DRIFT' if check else 'wrote'} {p}")
+        return 1 if (check and paths) else 0
     if cmd == "validate" and not errors:
         conns: dict = {}
         try:
