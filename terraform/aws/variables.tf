@@ -17,11 +17,19 @@ variable "role_name" {
 variable "snowflake_iam_user_arn" {
   description = "Output s3_integration_iam_user_arn of the Snowflake root."
   type        = string
+  validation {
+    condition     = startswith(var.snowflake_iam_user_arn, "arn:aws:iam::")
+    error_message = "snowflake_iam_user_arn must be an IAM ARN (arn:aws:iam::...)."
+  }
 }
 
 variable "snowflake_external_id" {
   description = "Output s3_integration_external_id of the Snowflake root."
   type        = string
+  validation {
+    condition     = length(var.snowflake_external_id) > 0
+    error_message = "snowflake_external_id must not be empty."
+  }
 }
 
 variable "snowflake_sqs_arn" {
@@ -42,9 +50,17 @@ variable "market_intel_role_name" {
 variable "market_intel_iam_user_arn" {
   description = "Output market_intel_s3_integration_iam_user_arn of the Snowflake root."
   type        = string
+  validation {
+    condition     = startswith(var.market_intel_iam_user_arn, "arn:aws:iam::")
+    error_message = "market_intel_iam_user_arn must be an IAM ARN (arn:aws:iam::...)."
+  }
 }
 
 variable "market_intel_external_id" {
   description = "Output market_intel_s3_integration_external_id of the Snowflake root."
   type        = string
+  validation {
+    condition     = length(var.market_intel_external_id) > 0
+    error_message = "market_intel_external_id must not be empty."
+  }
 }
