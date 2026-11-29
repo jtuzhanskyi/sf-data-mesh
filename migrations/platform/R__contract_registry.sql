@@ -3,7 +3,8 @@ TRUNCATE TABLE PLATFORM_DB.CONTRACTS.PRODUCTS;
 INSERT INTO PLATFORM_DB.CONTRACTS.PRODUCTS
   (NAME, DOMAIN, OWNER, VERSION, OBJECT, TIER, SLA_FRESHNESS_HOURS, CONTRACT_PATH) VALUES
   ('customer_profile', 'CUSTOMER', 'customer-team', '1.0.0', 'CUSTOMER_DB.PRODUCT.CUSTOMER_PROFILE', 'SILVER', 24, 'contracts/customer/customer_profile.yaml'),
-  ('sales_daily_revenue', 'SALES', 'sales-team', '1.0.0', 'SALES_DB.PRODUCT.SALES_DAILY_REVENUE', 'GOLD', 24, 'contracts/sales/sales_daily_revenue.yaml');
+  ('sales_daily_revenue', 'SALES', 'sales-team', '1.0.0', 'SALES_DB.PRODUCT.SALES_DAILY_REVENUE', 'GOLD', 24, 'contracts/sales/sales_daily_revenue.yaml'),
+  ('sales_order_events', 'SALES', 'sales-team', '1.0.0', 'SALES_DB.PRODUCT.SALES_ORDER_EVENTS', 'SILVER', 720, 'contracts/sales/sales_order_events.yaml');
 
 TRUNCATE TABLE PLATFORM_DB.CONTRACTS.CONTRACT_RULES;
 INSERT INTO PLATFORM_DB.CONTRACTS.CONTRACT_RULES
@@ -15,4 +16,8 @@ INSERT INTO PLATFORM_DB.CONTRACTS.CONTRACT_RULES
   ('sales_daily_revenue', 'DUPLICATE_COUNT', 'ORDER_DATE,NATION_KEY,ORDER_PRIORITY', NULL, 0),
   ('sales_daily_revenue', 'FRESHNESS', 'LAST_REFRESHED_AT', NULL, 86400),
   ('sales_daily_revenue', 'ROW_COUNT', '*', 1, NULL),
-  ('sales_daily_revenue', 'NEGATIVE_REVENUE_COUNT', 'NET_REVENUE', NULL, 0);
+  ('sales_daily_revenue', 'NEGATIVE_REVENUE_COUNT', 'NET_REVENUE', NULL, 0),
+  ('sales_order_events', 'NULL_COUNT', 'EVENT_ID', NULL, 0),
+  ('sales_order_events', 'DUPLICATE_COUNT', 'EVENT_ID', NULL, 0),
+  ('sales_order_events', 'ROW_COUNT', '*', 1, NULL),
+  ('sales_order_events', 'FRESHNESS', 'EVENT_TS', NULL, 2592000);

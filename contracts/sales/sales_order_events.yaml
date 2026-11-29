@@ -1,0 +1,33 @@
+apiVersion: v1
+kind: DataProduct
+name: sales_order_events
+domain: SALES
+owner: sales-team
+version: 1.0.0
+description: Order lifecycle events (created, paid, shipped, returned) landed as JSON in S3 and exposed through an external table; deduplicated and typed, PII masked.
+object: SALES_DB.PRODUCT.SALES_ORDER_EVENTS
+backing_table: SALES_DB.RAW.ORDER_EVENTS_EXT
+sla: { freshness_hours: 720 }
+tier: SILVER
+# Secure-view metadata reports every column as nullable; non-null is enforced via quality rules.
+# Fields live inside a VARIANT: SCHEMA_VERSION 2 adds CARRIER (NULL for v1 events); bad values become NULL (TRY_CAST).
+columns:
+  - { name: EVENT_ID, type: TEXT, nullable: true, pii: NONE }
+  - { name: EVENT_TYPE, type: TEXT, nullable: true, pii: NONE }
+  - { name: EVENT_TS, type: TIMESTAMP_LTZ, nullable: true, pii: NONE }
+  - { name: EVENT_DATE, type: DATE, nullable: true, pii: NONE }
+  - { name: SCHEMA_VERSION, type: NUMBER, nullable: true, pii: NONE }
+  - { name: ORDER_KEY, type: NUMBER, nullable: true, pii: NONE }
+  - { name: CUSTOMER_KEY, type: NUMBER, nullable: true, pii: NONE }
+  - { name: AMOUNT, type: NUMBER, nullable: true, pii: NONE }
+  - { name: CURRENCY, type: TEXT, nullable: true, pii: NONE }
+  - { name: CARRIER, type: TEXT, nullable: true, pii: NONE }
+  - { name: SHIPPING_EMAIL, type: TEXT, nullable: true, pii: CONTACT }
+  - { name: IP_ADDRESS, type: TEXT, nullable: true, pii: IDENTIFIER }
+quality:
+  - { metric: NULL_COUNT, column: EVENT_ID, max: 0 }
+  - { metric: DUPLICATE_COUNT, column: EVENT_ID, max: 0 }
+  - { metric: ROW_COUNT, min: 1 }
+  # Synthetic data lands on demand, so allow 30 days.
+  - { metric: FRESHNESS, column: EVENT_TS, max_seconds: 2592000 }
+consumers: [MARKETING]

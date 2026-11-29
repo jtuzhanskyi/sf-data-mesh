@@ -16,8 +16,9 @@ def _contract(domain, name):
 
 def test_registry_matches_contracts(sf):
     rows = sf("SELECT NAME, DOMAIN, TIER FROM PLATFORM_DB.CONTRACTS.PRODUCTS ORDER BY NAME")
-    assert rows == [("customer_profile", "CUSTOMER", "SILVER"), ("sales_daily_revenue", "SALES", "GOLD")]
-    for domain, name in (("customer", "customer_profile"), ("sales", "sales_daily_revenue")):
+    assert rows == [("customer_profile", "CUSTOMER", "SILVER"), ("sales_daily_revenue", "SALES", "GOLD"),
+                    ("sales_order_events", "SALES", "SILVER")]
+    for domain, name in (("customer", "customer_profile"), ("sales", "sales_daily_revenue"), ("sales", "sales_order_events")):
         n = sf(f"SELECT COUNT(*) FROM PLATFORM_DB.CONTRACTS.CONTRACT_RULES WHERE PRODUCT = '{name}'")[0][0]
         assert n == len(_contract(domain, name)["quality"])
 
@@ -59,9 +60,11 @@ def _count(sf, product):
 
 def test_sales_checks_end_to_end(sf):
     sf("CALL SALES_DB.CURATED.SP_BUILD_MART()", role="SALES_ENGINEER")
-    assert sf("CALL SALES_DB.CURATED.SP_RUN_QUALITY_CHECKS()", role="SALES_ENGINEER")[0][0] == "5 checks"
-    rows = sf("SELECT METRIC, IS_BREACH FROM PLATFORM_DB.MONITORING.DATA_QUALITY WHERE PRODUCT='sales_daily_revenue'")
-    assert len(rows) == 5 and all(b is False for _, b in rows), rows
+    total = sum(len(_contract("sales", n)["quality"]) for n in ("sales_daily_revenue", "sales_order_events"))
+    assert sf("CALL SALES_DB.CURATED.SP_RUN_QUALITY_CHECKS()", role="SALES_ENGINEER")[0][0] == f"{total} checks"
+    for name in ("sales_daily_revenue", "sales_order_events"):
+        rows = sf(f"SELECT METRIC, IS_BREACH FROM PLATFORM_DB.MONITORING.DATA_QUALITY WHERE PRODUCT='{name}'")
+        assert len(rows) == len(_contract("sales", name)["quality"]) and all(b is False for _, b in rows), (name, rows)
 
 
 def test_repeated_run_keeps_one_row_per_rule(sf):
