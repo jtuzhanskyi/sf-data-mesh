@@ -1,5 +1,7 @@
 # Task 4 (Standard edition): Governance — tags, masking/row-filter functions, migrations runner
 
+**Status: COMPLETE (2026-11-29)** — see `CLAUDE.md` status block and the ADR.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (native, per `CLAUDE.md`) to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Central governance on a **Standard** account: five tags with allowed values, tag-apply rights for domain engineers, and secure SQL functions + a mapping table that domains use inside their PRODUCT secure views for PII masking and region row filtering. Also delivers the schemachange runner.

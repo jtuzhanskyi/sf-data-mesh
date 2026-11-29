@@ -32,6 +32,13 @@ Sales receives JSON order events (created / paid / shipped / returned) from an u
 Measured here (tiny data, 1,003 rows, group-by, result cache off, median of 5): external table 0.20 s vs loaded copy 0.13 s. Small sample,
 so it only illustrates the direction, not scale behaviour.
 
+## Measured refresh latency (2026-11-29)
+Five sequential single-file uploads (200 events each, polled every 2 s, clocks within 0.1 s): S3 message received by Snowflake +13–23 s (mean ~18 s);
+rows queryable +75–86 s (median 78 s, mean 80 s). The gap between message and visibility was a steady ~62 s in every run, which suggests a fixed
+processing/batching step inside Snowflake (inference; not documented). Earlier one-off observations were slower (~105–195 s), so treat it as
+"about a minute and a half, not guaranteed". `ALTER EXTERNAL TABLE ... REFRESH` forces immediate registration. For seconds-level latency use
+Snowpipe Streaming or a Kafka connector instead.
+
 ## Consequences / limits
 - AWS trust is bound to the integration: recreating `SALES_S3_INT` issues a new IAM user and external ID, so both Terraform roots must be re-applied (runbook `docs/runbooks/s3-order-events.md`).
 - The partition expression is depth-dependent (`SPLIT_PART(METADATA$FILENAME, '/', 3)`): a different prefix needs a new external table.

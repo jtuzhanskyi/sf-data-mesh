@@ -1,5 +1,7 @@
 # Task 10 (Standard edition): Contract-driven quality checks, monitoring view, contract registry
 
+**Status: COMPLETE (2026-11-29)** — see `CLAUDE.md` status block and the ADR.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (native, per `CLAUDE.md`) to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Replace the unavailable Data Metric Functions with checks generated from the YAML contracts: each producer gets `SP_RUN_QUALITY_CHECKS()` that evaluates its contract's `quality` rules against its PRODUCT view and appends to a central results table; the platform owns a contract registry and a `DATA_QUALITY` view that flags breaches.

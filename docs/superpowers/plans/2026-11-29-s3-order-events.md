@@ -10,6 +10,8 @@
 
 **Spec:** `docs/superpowers/specs/2026-11-29-s3-order-events-design.md` (extends `2026-11-28-snowflake-data-mesh-design.md`).
 
+**Status: COMPLETE (2026-11-29).** S1–S8 done and pushed; final review fixes applied (S3 removal notifications, SQS ARN in env/runbook, freshness gate). Smoke 102/102, deploy green.
+
 ## Global Constraints
 
 - Standard edition: no masking/row access policies; masking by `PLATFORM_DB.GOVERNANCE.MASK_PII_STRING(val, 'SALES')` inside the PRODUCT secure view (ADR 0003).

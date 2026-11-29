@@ -34,3 +34,8 @@ Snowflake issues a new IAM user ARN and external ID: re-run steps 1-2 (the AWS t
 ## Freshness gate
 `sales_order_events` is fed on demand (`scripts/upload_order_events.py`), so its FRESHNESS rule (30 days on `EVENT_TS`) will breach 30 days after the
 newest uploaded event; the smoke suite deliberately does not fail the deploy on that rule for this product. Re-upload before a demo.
+
+## Expected refresh latency
+Measured 2026-11-29 (n=5): files become queryable ~75–86 s after upload (S3 message reaches Snowflake in ~13–23 s, then ~1 min of registration).
+Inspect: `SYSTEM$EXTERNAL_TABLE_PIPE_STATUS('SALES_DB.RAW.ORDER_EVENTS_EXT')` (`lastReceivedMessageTimestamp`, `pendingFileCount`;
+the row count is the reliable signal) and `EXTERNAL_TABLE_FILE_REGISTRATION_HISTORY`. Details in ADR 0007.

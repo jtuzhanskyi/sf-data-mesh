@@ -1,7 +1,7 @@
 # Snowflake Data Mesh Sandbox — Design
 
 Date: 2026-11-28
-Status: Draft for approval
+Status: Approved; implemented (Tasks 1–11 complete; Task 12 observability/roadmap is optional and not built). S3 ingestion, deferred here, is implemented by `2026-11-29-s3-order-events-design.md`. Deviations for Standard edition: ADR 0003, 0005.
 
 ## 1. Intent
 

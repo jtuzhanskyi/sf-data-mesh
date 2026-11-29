@@ -12,6 +12,8 @@
 
 ## Status (update when handing over)
 
+**COMPLETE (2026-11-29): Tasks 1–11 done; Task 12 (optional) not built.** S3 extension: `2026-11-29-s3-order-events.md` (complete). History below.
+
 - Tasks 1–4: complete (local state; no HCP/plan/apply in CI; Task 4 was re-planned for Standard edition: `2026-11-28-task4-governance-standard.md`). Tasks 5–8 complete; Task 9 complete; Tasks 10–12: not started. Resume at Task 10 (see `CLAUDE.md` for current rulings and open decisions).
 
 ## Global Constraints
