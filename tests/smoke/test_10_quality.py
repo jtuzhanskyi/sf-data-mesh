@@ -32,7 +32,7 @@ def test_consumer_cannot_touch_monitoring(sf):
 def test_view_breach_logic(sf):
     sf(
         f"INSERT INTO {RESULTS} VALUES ('sales_daily_revenue','NEGATIVE_REVENUE_COUNT','NET_REVENUE',987654,"
-        "DATEADD('minute', 5, CURRENT_TIMESTAMP()))"
+        "CURRENT_TIMESTAMP())"
     )
     try:
         rows = sf(
@@ -91,3 +91,13 @@ def test_quality_task_suspended_and_chained(sf):
     rows = sf("SHOW TASKS LIKE 'T_QUALITY_CHECK' IN SCHEMA SALES_DB.CURATED", role="SALES_ENGINEER")
     assert len(rows) == 1 and rows[0][10] == "suspended"
     assert "T_BUILD_MART" in rows[0][9]
+
+
+def test_future_dated_result_is_ignored(sf):
+    sf(f"INSERT INTO {RESULTS} VALUES ('sales_daily_revenue','ROW_COUNT','*',987655,TO_TIMESTAMP_LTZ('2099-01-01'))")
+    try:
+        rows = sf("SELECT VALUE FROM PLATFORM_DB.MONITORING.DATA_QUALITY "
+                  "WHERE PRODUCT='sales_daily_revenue' AND METRIC='ROW_COUNT'")
+        assert rows != [(987655,)]
+    finally:
+        sf(f"DELETE FROM {RESULTS} WHERE VALUE = 987655")

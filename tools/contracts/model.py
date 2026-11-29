@@ -15,7 +15,7 @@ class Sla(_Strict):
 
 
 class Column(_Strict):
-    name: str
+    name: str = Field(pattern=r"^[A-Z_][A-Z0-9_]*$")
     type: str
     nullable: bool
     pii: Literal["NONE", "IDENTIFIER", "CONTACT"] = "NONE"
@@ -39,7 +39,7 @@ class Contract(_Strict):
     kind: Literal["DataProduct"]
     name: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
     domain: Literal["SALES", "CUSTOMER", "MARKETING"]
-    owner: str
+    owner: str = Field(pattern=r"^[a-z][a-z0-9-]*$")
     version: str = Field(pattern=r"^\d+\.\d+\.\d+$")
     description: str
     object: str = Field(pattern=r"^[A-Z_]+\.[A-Z_]+\.[A-Z_]+$")

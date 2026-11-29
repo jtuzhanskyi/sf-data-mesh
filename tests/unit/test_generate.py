@@ -49,3 +49,14 @@ def test_name_pattern_rejects_quote():
     d["name"] = "a'b"
     with pytest.raises(ValidationError):
         Contract.model_validate(d)
+
+
+@pytest.mark.parametrize("mutate", [
+    lambda d: d.update(owner="x'); DROP TABLE t; --"),
+    lambda d: d["columns"][0].update(name="A'B"),
+])
+def test_free_strings_rejected(mutate):
+    d = yaml.safe_load((ROOT / "sales" / "sales_daily_revenue.yaml").read_text())
+    mutate(d)
+    with pytest.raises(ValidationError):
+        Contract.model_validate(d)
