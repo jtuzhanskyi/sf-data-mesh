@@ -25,13 +25,10 @@ variable "snowflake_external_id" {
 }
 
 variable "snowflake_sqs_arn" {
-  description = "notification_channel of the external table (SHOW EXTERNAL TABLES). Empty until the table exists."
+  description = "notification_channel of the external table / pipe (SHOW EXTERNAL TABLES or SHOW PIPES; the same account-level SQS ARN). Required: the bucket notification needs it."
   type        = string
-  default     = ""
-}
-
-variable "snowflake_pipe_sqs_arn" {
-  description = "notification_channel of SHIPMENTS_PIPE (SHOW PIPES). Empty until the pipe exists; if unset on apply the pipe notification is removed."
-  type        = string
-  default     = ""
+  validation {
+    condition     = startswith(var.snowflake_sqs_arn, "arn:aws:sqs:")
+    error_message = "snowflake_sqs_arn must be an SQS ARN (notification_channel)."
+  }
 }

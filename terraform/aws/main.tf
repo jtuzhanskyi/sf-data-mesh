@@ -67,28 +67,23 @@ resource "aws_iam_role_policy" "read" {
   policy = data.aws_iam_policy_document.read.json
 }
 
-# One notification resource per bucket, two Snowflake-owned SQS queues with disjoint prefixes (only once their ARNs are known):
+# One notification resource per bucket. Snowflake uses a single account-level SQS queue for S3 auto-refresh and Snowpipe auto-ingest
+# (the external table and the pipe report the same notification_channel), so two prefix-filtered configurations point at one ARN:
 # - order events: external table auto-refresh (creates AND removals, so deleted files leave its file list)
 # - shipments: Snowpipe auto-ingest (creates only)
+# The ARN is a required variable (no default): an unset value fails the plan instead of silently removing the notification.
 resource "aws_s3_bucket_notification" "events" {
-  count  = (var.snowflake_sqs_arn == "" && var.snowflake_pipe_sqs_arn == "") ? 0 : 1
   bucket = aws_s3_bucket.events.id
 
-  dynamic "queue" {
-    for_each = var.snowflake_sqs_arn == "" ? [] : [var.snowflake_sqs_arn]
-    content {
-      queue_arn     = queue.value
-      events        = ["s3:ObjectCreated:*", "s3:ObjectRemoved:*"]
-      filter_prefix = "${local.prefix}/"
-    }
+  queue {
+    queue_arn     = var.snowflake_sqs_arn
+    events        = ["s3:ObjectCreated:*", "s3:ObjectRemoved:*"]
+    filter_prefix = "${local.prefix}/"
   }
 
-  dynamic "queue" {
-    for_each = var.snowflake_pipe_sqs_arn == "" ? [] : [var.snowflake_pipe_sqs_arn]
-    content {
-      queue_arn     = queue.value
-      events        = ["s3:ObjectCreated:*"]
-      filter_prefix = "${local.shipments_prefix}/"
-    }
+  queue {
+    queue_arn     = var.snowflake_sqs_arn
+    events        = ["s3:ObjectCreated:*"]
+    filter_prefix = "${local.shipments_prefix}/"
   }
 }

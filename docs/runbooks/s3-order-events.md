@@ -43,9 +43,9 @@ the row count is the reliable signal) and `EXTERNAL_TABLE_FILE_REGISTRATION_HIST
 ## Snowpipe: shipments (ADR 0008)
 Prefix `sales/shipments/`, pipe `SALES_DB.RAW.SHIPMENTS_PIPE` -> `SHIPMENTS_LANDING`.
 1. Terraform (Snowflake root) widens `SALES_S3_INT`; run migrations (`scripts/deploy_migrations.sh`, V1.4.0 creates stage/table/pipe).
-2. `SHOW PIPES IN SCHEMA SALES_DB.RAW` -> `notification_channel`; export it as `TF_VAR_snowflake_pipe_sqs_arn` (env file) next to `TF_VAR_snowflake_sqs_arn`,
-   also export `TF_VAR_bucket_name`, `TF_VAR_snowflake_iam_user_arn`, `TF_VAR_snowflake_external_id`, then `terraform -chdir=terraform/aws apply`.
-   Unset ARN variables remove that queue from the bucket notification.
+2. The pipe shares the external table's account-level SQS ARN (`SHOW PIPES IN SCHEMA SALES_DB.RAW` -> `notification_channel` shows the same value),
+   so `TF_VAR_snowflake_sqs_arn` is enough. For `terraform/aws` also export `TF_VAR_bucket_name`, `TF_VAR_snowflake_iam_user_arn`, `TF_VAR_snowflake_external_id`,
+   then `terraform -chdir=terraform/aws apply` (it adds the `sales/shipments/` notification and IAM read access).
 3. Upload: `.venv/bin/python scripts/upload_shipments.py --day 2026-11-01`; latency: `scripts/measure_pipe_latency.py --runs 5`.
 4. Inspect: `SELECT SYSTEM$PIPE_STATUS('SALES_DB.RAW.SHIPMENTS_PIPE')` (`executionState`, `pendingFileCount`),
    `SELECT * FROM TABLE(SALES_DB.INFORMATION_SCHEMA.COPY_HISTORY(TABLE_NAME=>'SHIPMENTS_LANDING', START_TIME=>DATEADD(hour,-1,CURRENT_TIMESTAMP)))`.

@@ -10,10 +10,11 @@ Scope is deliberately small: mechanics only, no stream/task/PRODUCT view/contrac
 ## Decision
 - Prefix `sales/shipments/dt=YYYY-MM-DD/*.json` in the same bucket; `SALES_S3_INT` and the IAM read policy cover both prefixes.
 - `SALES_DB.RAW.SHIPMENTS_STAGE` -> `PIPE SHIPMENTS_PIPE (AUTO_INGEST)` -> native table `SHIPMENTS_LANDING (VALUE VARIANT, FILE_NAME, FILE_ROW_NUMBER, LOADED_AT)`.
-- The pipe has its own Snowflake-owned SQS queue. S3 allows one notification resource per bucket, so it holds two queues with disjoint
-  prefixes (`sales/order_events/` -> external table, `sales/shipments/` -> pipe). A pipe on the order-events prefix was rejected: overlapping
-  notifications conflict and the same events would be loaded twice.
-- `SALES_ENGINEER` creates the pipe (`CREATE PIPE` added to the Sales RW roles); Snowpipe runs on serverless compute, no warehouse.
+- Snowflake uses one account-level SQS queue for S3 auto-refresh and Snowpipe: the pipe and the external table report the same
+  `notification_channel`. S3 allows one notification resource per bucket, so it holds two prefix-filtered configurations pointing at that
+  ARN (`sales/order_events/` -> external table, `sales/shipments/` -> pipe). A pipe on the order-events prefix was rejected: the same
+  files would be ingested twice.
+- `SALES_ENGINEER` creates the pipe (`CREATE PIPE` granted via the Sales domain's extra create privileges, i.e. on every non-PRODUCT Sales schema, wider than strictly needed); Snowpipe runs on serverless compute, no warehouse.
 
 ## Observed behaviour
 | | Snowpipe (shipments) | External table (order events, ADR 0007) |
@@ -30,7 +31,6 @@ Measured with `scripts/measure_pipe_latency.py` (200 events per file, 2 s pollin
 
 ## Consequences / limits
 - Pipe load metadata (duplicate protection) is kept for 14 days; a file re-uploaded later with the same name can load again.
-- If `TF_VAR_snowflake_pipe_sqs_arn` is unset on `terraform/aws` apply, the pipe notification is removed and ingestion silently stops
-  (rows still arrive via `ALTER PIPE ... REFRESH` for files from the last 7 days).
-- Recreating the pipe (`CREATE OR REPLACE`, e.g. a migration change) issues a new SQS ARN: update the env var and re-apply.
+- `terraform/aws` requires `TF_VAR_snowflake_sqs_arn` (validated as an SQS ARN): an unset value fails the plan instead of dropping the notification.
+- Recreating the external table or pipe keeps the same account-level queue ARN, so no AWS change is needed.
 - Not built: stream + task into CURATED, PRODUCT view, contract, Marketing consumer (the ADR 0007 extension).
