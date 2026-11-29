@@ -47,6 +47,7 @@ Prefix `sales/shipments/`, pipe `SALES_DB.RAW.SHIPMENTS_PIPE` -> `SHIPMENTS_LAND
    so `TF_VAR_snowflake_sqs_arn` is enough. For `terraform/aws` also export `TF_VAR_bucket_name`, `TF_VAR_snowflake_iam_user_arn`, `TF_VAR_snowflake_external_id`,
    then `terraform -chdir=terraform/aws apply` (it adds the `sales/shipments/` notification and IAM read access).
 3. Upload: `.venv/bin/python scripts/upload_shipments.py --day 2026-11-01`; latency: `scripts/measure_pipe_latency.py --runs 5`.
-4. Inspect: `SELECT SYSTEM$PIPE_STATUS('SALES_DB.RAW.SHIPMENTS_PIPE')` (`executionState`, `pendingFileCount`),
+4. The pipe is left PAUSED between demos: `ALTER PIPE SALES_DB.RAW.SHIPMENTS_PIPE SET PIPE_EXECUTION_PAUSED = TRUE|FALSE` (resume before uploading; the behaviour smoke tests skip while paused).
+5. Inspect: `SELECT SYSTEM$PIPE_STATUS('SALES_DB.RAW.SHIPMENTS_PIPE')` (`executionState`, `pendingFileCount`),
    `SELECT * FROM TABLE(SALES_DB.INFORMATION_SCHEMA.COPY_HISTORY(TABLE_NAME=>'SHIPMENTS_LANDING', START_TIME=>DATEADD(hour,-1,CURRENT_TIMESTAMP)))`.
    Files missing after a notification outage: `ALTER PIPE SALES_DB.RAW.SHIPMENTS_PIPE REFRESH`.

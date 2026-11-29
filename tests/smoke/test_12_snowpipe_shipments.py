@@ -16,9 +16,9 @@ def test_pipe_exists_auto_ingest(sf):
     assert "SHIPMENTS_LANDING" in text and "arn:aws:sqs" in text
 
 
-def test_pipe_running(sf):
+def test_pipe_running_or_paused(sf):  # left PAUSED between demos (credit protection), like the tasks
     status = json.loads(sf(f"SELECT SYSTEM$PIPE_STATUS('{PIPE}')", role=ENG)[0][0])
-    assert status["executionState"] == "RUNNING"
+    assert status["executionState"] in {"RUNNING", "PAUSED"}
 
 
 def test_landing_table_columns(sf):
@@ -39,13 +39,16 @@ TIMEOUT_S = 300
 QUIET_S = 100  # long enough for a duplicate / stray notification to have been processed (typical latency is ~1-2 min)
 
 
-@pytest.fixture(scope="module")
-def landed():
-    """Upload one file (unique key per run), wait until it is loaded, then re-upload the same file and a stray file."""
+@pytest.fixture
+def landed(sf):
+    """Upload one file (unique key per test), wait until it is loaded, then re-upload the same file and a stray file."""
     boto3 = pytest.importorskip("boto3")
     bucket = os.environ.get("S3_BUCKET_NAME")
     if boto3.Session().get_credentials() is None or not bucket:
         pytest.skip("no AWS credentials / S3_BUCKET_NAME")
+    status = json.loads(sf(f"SELECT SYSTEM$PIPE_STATUS('{PIPE}')", role=ENG)[0][0])
+    if status["executionState"] != "RUNNING":
+        pytest.skip("pipe is paused: ALTER PIPE SALES_DB.RAW.SHIPMENTS_PIPE SET PIPE_EXECUTION_PAUSED = FALSE")
     s3 = boto3.client("s3")
     seed = random.randrange(10**6, 10**9)
     day = date(2026, 10, 1)
@@ -95,4 +98,4 @@ def test_reupload_and_stray_file_do_not_add_rows(sf, landed):
     assert _count(sf, name) == N, "re-uploaded identical file was loaded twice"
     assert _count(sf, landed["stray"].rsplit("/", 1)[1]) == 0, "stray file was loaded"
     status = json.loads(sf(f"SELECT SYSTEM$PIPE_STATUS('{PIPE}')", role=ENG)[0][0])
-    assert status["executionState"] == "RUNNING"
+    assert status["executionState"] in {"RUNNING", "PAUSED"}
