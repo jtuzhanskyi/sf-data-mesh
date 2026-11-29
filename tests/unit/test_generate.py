@@ -10,6 +10,7 @@ from tools.contracts.model import Contract, load
 ROOT = Path(__file__).resolve().parents[2] / "contracts"
 SALES = load(ROOT / "sales" / "sales_daily_revenue.yaml")
 CUSTOMER = load(ROOT / "customer" / "customer_profile.yaml")
+NEWS = load(ROOT / "market_intel" / "news_signals.yaml")
 INSERT = "INSERT INTO PLATFORM_DB.MONITORING.QUALITY_RESULTS"
 
 
@@ -37,7 +38,7 @@ def test_output_is_deterministic():
 
 def test_check_mode_detects_drift(tmp_path):
     written = generate(ROOT, tmp_path, check=False)
-    assert len(written) == 3
+    assert len(written) == 4
     assert generate(ROOT, tmp_path, check=True) == []
     victim = tmp_path / "migrations" / "sales" / "R__quality_checks.sql"
     victim.write_text(victim.read_text() + "-- tampered\n")
@@ -95,3 +96,16 @@ def test_generate_one_file_per_domain(tmp_path):
         "migrations/sales/R__quality_checks.sql",
     ]
     assert (out / "migrations/sales/R__quality_checks.sql").read_text().count(INSERT) == 10
+
+
+def test_invalid_signal_metric_sql():
+    assert "COUNT_IF(SIGNAL IS NULL OR SIGNAL NOT IN ('BUY','SELL','HOLD'))" in render_checks_sql(NEWS)
+
+
+def test_invalid_confidence_metric_sql():
+    assert "COUNT_IF(CONFIDENCE IS NULL OR CONFIDENCE < 0 OR CONFIDENCE > 1)" in render_checks_sql(NEWS)
+
+
+def test_market_intel_contract_lints_clean():
+    from tools.contracts.lint import lint
+    assert lint([ROOT / "market_intel" / "news_signals.yaml"]) == []

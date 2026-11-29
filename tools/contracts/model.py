@@ -22,7 +22,8 @@ class Column(_Strict):
 
 
 class QualityRule(_Strict):
-    metric: Literal["NULL_COUNT", "DUPLICATE_COUNT", "FRESHNESS", "ROW_COUNT", "NEGATIVE_REVENUE_COUNT"]
+    metric: Literal["NULL_COUNT", "DUPLICATE_COUNT", "FRESHNESS", "ROW_COUNT", "NEGATIVE_REVENUE_COUNT",
+                    "INVALID_SIGNAL_COUNT", "INVALID_CONFIDENCE_COUNT"]
     column: str | None = None
     columns: list[str] | None = None
     max: int | None = None

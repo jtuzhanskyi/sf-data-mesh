@@ -44,7 +44,9 @@
             "DUPLICATE_COUNT",
             "FRESHNESS",
             "ROW_COUNT",
-            "NEGATIVE_REVENUE_COUNT"
+            "NEGATIVE_REVENUE_COUNT",
+            "INVALID_SIGNAL_COUNT",
+            "INVALID_CONFIDENCE_COUNT"
           ],
           "title": "Metric",
           "type": "string"

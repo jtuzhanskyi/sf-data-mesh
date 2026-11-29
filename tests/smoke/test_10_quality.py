@@ -16,9 +16,10 @@ def _contract(domain, name):
 
 def test_registry_matches_contracts(sf):
     rows = sf("SELECT NAME, DOMAIN, TIER FROM PLATFORM_DB.CONTRACTS.PRODUCTS ORDER BY NAME")
-    assert rows == [("customer_profile", "CUSTOMER", "SILVER"), ("sales_daily_revenue", "SALES", "GOLD"),
+    assert rows == [("customer_profile", "CUSTOMER", "SILVER"), ("news_signals", "MARKET_INTEL", "SILVER"),
+                    ("sales_daily_revenue", "SALES", "GOLD"),
                     ("sales_order_events", "SALES", "SILVER")]
-    for domain, name in (("customer", "customer_profile"), ("sales", "sales_daily_revenue"), ("sales", "sales_order_events")):
+    for domain, name in (("customer", "customer_profile"), ("market_intel", "news_signals"), ("sales", "sales_daily_revenue"), ("sales", "sales_order_events")):
         n = sf(f"SELECT COUNT(*) FROM PLATFORM_DB.CONTRACTS.CONTRACT_RULES WHERE PRODUCT = '{name}'")[0][0]
         assert n == len(_contract(domain, name)["quality"])
 

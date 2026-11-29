@@ -24,6 +24,10 @@ def _value_sql(r: QualityRule, obj: str) -> str:
         return "COUNT(*)"
     if r.metric == "NEGATIVE_REVENUE_COUNT":
         return f"COUNT_IF({col} < 0)"
+    if r.metric == "INVALID_SIGNAL_COUNT":
+        return f"COUNT_IF({col} IS NULL OR {col} NOT IN ('BUY','SELL','HOLD'))"
+    if r.metric == "INVALID_CONFIDENCE_COUNT":
+        return f"COUNT_IF({col} IS NULL OR {col} < 0 OR {col} > 1)"
     raise ValueError(f"unsupported metric {r.metric}")
 
 

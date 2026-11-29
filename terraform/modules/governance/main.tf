@@ -10,7 +10,7 @@ terraform {
 locals {
   # null = free text (no ALLOWED_VALUES)
   tags = {
-    DOMAIN       = ["SALES", "CUSTOMER", "MARKETING"]
+    DOMAIN       = ["SALES", "CUSTOMER", "MARKETING", "MARKET_INTEL"]
     DATA_OWNER   = null
     PII          = ["NONE", "CONTACT", "IDENTIFIER"]
     SENSITIVITY  = ["PUBLIC", "INTERNAL", "CONFIDENTIAL"]

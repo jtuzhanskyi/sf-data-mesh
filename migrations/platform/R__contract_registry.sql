@@ -3,6 +3,7 @@ TRUNCATE TABLE PLATFORM_DB.CONTRACTS.PRODUCTS;
 INSERT INTO PLATFORM_DB.CONTRACTS.PRODUCTS
   (NAME, DOMAIN, OWNER, VERSION, OBJECT, TIER, SLA_FRESHNESS_HOURS, CONTRACT_PATH) VALUES
   ('customer_profile', 'CUSTOMER', 'customer-team', '1.0.0', 'CUSTOMER_DB.PRODUCT.CUSTOMER_PROFILE', 'SILVER', 24, 'contracts/customer/customer_profile.yaml'),
+  ('news_signals', 'MARKET_INTEL', 'market-intel-team', '1.0.0', 'MARKET_INTEL_DB.PRODUCT.NEWS_SIGNALS', 'SILVER', 720, 'contracts/market_intel/news_signals.yaml'),
   ('sales_daily_revenue', 'SALES', 'sales-team', '1.0.0', 'SALES_DB.PRODUCT.SALES_DAILY_REVENUE', 'GOLD', 24, 'contracts/sales/sales_daily_revenue.yaml'),
   ('sales_order_events', 'SALES', 'sales-team', '1.0.0', 'SALES_DB.PRODUCT.SALES_ORDER_EVENTS', 'SILVER', 720, 'contracts/sales/sales_order_events.yaml');
 
@@ -12,6 +13,12 @@ INSERT INTO PLATFORM_DB.CONTRACTS.CONTRACT_RULES
   ('customer_profile', 'NULL_COUNT', 'CUSTOMER_KEY', NULL, 0),
   ('customer_profile', 'DUPLICATE_COUNT', 'CUSTOMER_KEY', NULL, 0),
   ('customer_profile', 'ROW_COUNT', '*', 1, NULL),
+  ('news_signals', 'NULL_COUNT', 'ARTICLE_ID', NULL, 0),
+  ('news_signals', 'DUPLICATE_COUNT', 'ARTICLE_ID', NULL, 0),
+  ('news_signals', 'INVALID_SIGNAL_COUNT', 'SIGNAL', NULL, 0),
+  ('news_signals', 'INVALID_CONFIDENCE_COUNT', 'CONFIDENCE', NULL, 0),
+  ('news_signals', 'ROW_COUNT', '*', 1, NULL),
+  ('news_signals', 'FRESHNESS', 'LOADED_AT', NULL, 2592000),
   ('sales_daily_revenue', 'NULL_COUNT', 'ORDER_DATE', NULL, 0),
   ('sales_daily_revenue', 'DUPLICATE_COUNT', 'ORDER_DATE,NATION_KEY,ORDER_PRIORITY', NULL, 0),
   ('sales_daily_revenue', 'FRESHNESS', 'LAST_REFRESHED_AT', NULL, 86400),

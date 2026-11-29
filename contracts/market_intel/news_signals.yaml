@@ -1,0 +1,37 @@
+apiVersion: v1
+kind: DataProduct
+name: news_signals
+domain: MARKET_INTEL
+owner: market-intel-team
+version: 1.0.0
+description: AI-generated BUY/SELL/HOLD signals per stock news article (AI_COMPLETE, structured output) with confidence, rationale and sentiment. Informational only, not financial advice.
+object: MARKET_INTEL_DB.PRODUCT.NEWS_SIGNALS
+backing_table: MARKET_INTEL_DB.CURATED.NEWS_SIGNALS
+sla: { freshness_hours: 720 }
+tier: SILVER
+# Secure-view metadata reports every column as nullable; non-null is enforced via quality rules.
+# Abstentions are valid rows: SIGNAL HOLD, CONFIDENCE 0, RATIONALE ''.
+columns:
+  - { name: ARTICLE_ID, type: TEXT, nullable: true, pii: NONE }
+  - { name: TICKER, type: TEXT, nullable: true, pii: NONE }
+  - { name: COMPANY, type: TEXT, nullable: true, pii: NONE }
+  - { name: TITLE, type: TEXT, nullable: true, pii: NONE }
+  - { name: SOURCE, type: TEXT, nullable: true, pii: NONE }
+  - { name: LINK, type: TEXT, nullable: true, pii: NONE }
+  - { name: PUBLISHED_AT, type: TIMESTAMP_LTZ, nullable: true, pii: NONE }
+  - { name: LOADED_AT, type: TIMESTAMP_LTZ, nullable: true, pii: NONE }
+  - { name: SIGNAL, type: TEXT, nullable: true, pii: NONE }
+  - { name: CONFIDENCE, type: NUMBER, nullable: true, pii: NONE }
+  - { name: RATIONALE, type: TEXT, nullable: true, pii: NONE }
+  - { name: KEY_FACTORS, type: ARRAY, nullable: true, pii: NONE }
+  - { name: SENTIMENT, type: TEXT, nullable: true, pii: NONE }
+  - { name: DISCLAIMER, type: TEXT, nullable: true, pii: NONE }
+quality:
+  - { metric: NULL_COUNT, column: ARTICLE_ID, max: 0 }
+  - { metric: DUPLICATE_COUNT, column: ARTICLE_ID, max: 0 }
+  - { metric: INVALID_SIGNAL_COUNT, column: SIGNAL, max: 0 }
+  - { metric: INVALID_CONFIDENCE_COUNT, column: CONFIDENCE, max: 0 }
+  - { metric: ROW_COUNT, min: 1 }
+  # News is fetched on demand, so allow 30 days.
+  - { metric: FRESHNESS, column: LOADED_AT, max_seconds: 2592000 }
+consumers: [MARKETING]
