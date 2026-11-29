@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:media="http://search.yahoo.com/mrss/" version="2.0">
+  <channel>
+    <generator>NFE/5.0</generator>
+    <title>"NVIDIA stock when:30d" - Google News</title>
+    <link>https://news.google.com/search?q=NVIDIA+stock+when:30d&amp;hl=en-US&amp;gl=US&amp;ceid=US:en</link>
+    <language>en-US</language>
+    <lastBuildDate>Sat, 29 Nov 2026 09:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Chipmaker shares rise on data center outlook - Example Wire</title>
+      <link>https://news.google.com/rss/articles/CBMiExampleOne?oc=5</link>
+      <guid isPermaLink="false">CBMiExampleOne</guid>
+      <pubDate>Fri, 28 Nov 2026 14:30:00 GMT</pubDate>
+      <description>&lt;a href="https://news.google.com/rss/articles/CBMiExampleOne?oc=5" target="_blank"&gt;Chipmaker shares rise on data center outlook&lt;/a&gt;&amp;nbsp;&amp;nbsp;&lt;font color="#6f6f6f"&gt;Example Wire&lt;/font&gt;</description>
+      <source url="https://example.com">Example Wire</source>
+    </item>
+    <item>
+      <title>Analysts debate valuation after rally - Sample Daily</title>
+      <pubDate>Thu, 27 Nov 2026 08:00:00 GMT</pubDate>
+      <description>Analysts debate valuation after rally.</description>
+      <source url="https://sample.example.org">Sample Daily</source>
+    </item>
+    <item>
+      <title>New GPU line announced - Demo Times</title>
+      <link>https://news.google.com/rss/articles/CBMiExampleThree?oc=5</link>
+      <guid isPermaLink="false">CBMiExampleThree</guid>
+      <pubDate>Wed, 26 Nov 2026 10:15:00 GMT</pubDate>
+      <description>New GPU line announced.</description>
+      <source url="https://demo.example.net">Demo Times</source>
+    </item>
+  </channel>
+</rss>
