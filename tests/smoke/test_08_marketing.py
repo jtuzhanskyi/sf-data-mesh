@@ -21,6 +21,7 @@ def test_view_grain_is_one_row_per_nation(sf):
 @pytest.mark.parametrize("obj", [
     "SALES_DB.CURATED.MART_DAILY_REVENUE",
     "SALES_DB.RAW.ORDERS",
+    "SALES_DB.RAW.ORDER_EVENTS_EXT",
     "CUSTOMER_DB.CURATED.MART_CUSTOMER_PROFILE",
     "CUSTOMER_DB.RAW.CUSTOMER",
 ])

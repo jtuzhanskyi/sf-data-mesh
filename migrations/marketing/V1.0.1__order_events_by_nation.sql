@@ -1,0 +1,9 @@
+-- Cross-domain consumer product: Sales order events x Customer profile, built only from PRODUCT views.
+-- Region visibility is inherited from CUSTOMER_PROFILE (REGION_ALLOWED); events without a customer drop out of the inner join.
+CREATE OR REPLACE VIEW MARKETING_DB.REPORTING.ORDER_EVENTS_BY_NATION AS
+SELECT c.NATION_NAME, c.REGION_NAME, e.EVENT_TYPE,
+       COUNT(*)      AS EVENT_COUNT,
+       SUM(e.AMOUNT) AS TOTAL_AMOUNT
+FROM SALES_DB.PRODUCT.SALES_ORDER_EVENTS e
+JOIN CUSTOMER_DB.PRODUCT.CUSTOMER_PROFILE c ON c.CUSTOMER_KEY = e.CUSTOMER_KEY
+GROUP BY c.NATION_NAME, c.REGION_NAME, e.EVENT_TYPE;

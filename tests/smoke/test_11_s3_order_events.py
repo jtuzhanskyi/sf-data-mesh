@@ -141,3 +141,24 @@ def test_product_tags_match_contract(sf):
     for tag, expected in (("PRODUCT_TIER", CONTRACT["tier"]), ("DOMAIN", CONTRACT["domain"]), ("DATA_OWNER", CONTRACT["owner"])):
         got = sf(f"SELECT SYSTEM$GET_TAG('PLATFORM_DB.GOVERNANCE.{tag}', '{VIEW}', 'table')", role=ENG)[0][0]
         assert got == expected, tag
+
+
+# ---------------- S7: Marketing consumes the product ----------------
+MKT = "MARKETING_ENGINEER"
+BY_NATION = "MARKETING_DB.REPORTING.ORDER_EVENTS_BY_NATION"
+
+
+def test_events_by_nation_is_region_filtered(sf):
+    refresh(sf)
+    rows = sf(f"SELECT NATION_NAME, REGION_NAME, EVENT_TYPE, EVENT_COUNT, TOTAL_AMOUNT FROM {BY_NATION}", role=MKT)
+    assert rows
+    assert {r[1] for r in rows} <= {"EUROPE", "AMERICA"}
+    assert {r[2] for r in rows} <= {"order_created", "payment_captured", "shipped", "returned"}
+    assert all(r[3] > 0 for r in rows)
+
+
+def test_events_without_customer_are_excluded(sf):
+    refresh(sf)
+    shown = sf(f"SELECT SUM(EVENT_COUNT) FROM {BY_NATION}", role=MKT)[0][0]
+    with_customer = sf(f"SELECT COUNT(*) FROM {VIEW} WHERE CUSTOMER_KEY IS NOT NULL", role=MKT)[0][0]
+    assert 0 < shown <= with_customer
