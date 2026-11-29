@@ -44,7 +44,7 @@ Snowpipe Streaming or a Kafka connector instead.
 - The partition expression is depth-dependent (`SPLIT_PART(METADATA$FILENAME, '/', 3)`): a different prefix needs a new external table.
 - Freshness SLA is loose (30 days) because synthetic data lands on demand.
 - Standard edition: view-convention masking, no ACCESS_HISTORY lineage on the bucket reads.
-- **Snowpipe extension (not built):** same bucket and prefix, a `RAW` VARIANT table fed by a pipe, a stream and task into a typed CURATED table, and the PRODUCT view re-pointed at it; the contract stays unchanged.
+- **Snowpipe extension (mechanics tested in ADR 0008; the governed product below is not built):** same bucket and prefix, a `RAW` VARIANT table fed by a pipe, a stream and task into a typed CURATED table, and the PRODUCT view re-pointed at it; the contract stays unchanged.
 
 ## How to say it in the interview
 1. For Q4 I start from access pattern: if the data is queried rarely, is huge, or other tools share the bucket, I expose it in place with a storage integration, external stage and external table.
