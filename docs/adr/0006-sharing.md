@@ -22,3 +22,12 @@ The trial org has a single account (`SHOW ORGANIZATION ACCOUNTS` returned nothin
 - The manifest is limited to this region (`ALL` needs auto-fulfillment), and contacts are placeholder URLs.
 - Usage-example queries are validated at create time, so they use provider-qualified names.
 - Masking/row filtering are inside the secure view and travel with the share.
+
+## E2E verification (2026-11-29)
+Tested with a temporary direct share (`SALES_DAILY_REVENUE_E2E_TEST`, same single view) to a managed reader account;
+a share attached to a listing rejects `ADD ACCOUNTS` ("Cannot add or remove individual consumers for a share that is
+associated with standard listing"), so listing = governed discovery path, direct share = known consumers/testing.
+- Consumer saw the INBOUND share and mounted it as a database.
+- Top-5 revenue by nation matched the provider's view exactly (22, 3, 16, 6, 9; identical to the cent).
+- Consumer database exposed only `PRODUCT` + `INFORMATION_SCHEMA`; `SALES_SHARED.CURATED` did not exist.
+- Reader-account compute is billed to the provider. Test share and reader account were dropped afterwards.
