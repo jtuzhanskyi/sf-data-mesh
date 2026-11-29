@@ -1,4 +1,5 @@
-"""Google News RSS fetcher/parser for the MARKET_INTEL domain. Stdlib only; S3 keys are link-based (idempotent)."""
+"""Google News RSS fetcher/parser for the MARKET_INTEL domain. Stdlib only; S3 keys are link-based (idempotent only within
+Snowpipe's 14-day load history: bodies differ via fetched_at, so a re-fetch >14 days after first load can add a second RAW row)."""
 import hashlib
 import html
 import re

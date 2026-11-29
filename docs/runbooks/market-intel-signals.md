@@ -7,8 +7,8 @@ Everything below runs as `MARKET_INTEL_ENGINEER` on `WH_MARKET_INTEL`. Output is
 ## Flow
 ```
 scripts/fetch_news.py  (Google News RSS, NVDA/AAPL/NFLX)
-  -> s3://<bucket>/market_intel/news/<TICKER>/<article_id>.json   (one JSON object per file; key = hash of link, reruns overwrite)
-  -> Snowpipe MARKET_INTEL_DB.RAW.NEWS_PIPE (auto-ingest via SQS, stays RUNNING)
+  -> s3://<bucket>/market_intel/news/<TICKER>/<article_id>.json   (one JSON object per file; key = hash of link, reruns overwrite; dedupe holds only within Snowpipe's 14-day load history)
+  -> Snowpipe MARKET_INTEL_DB.RAW.NEWS_PIPE (auto-ingest via SQS; left PAUSED between demos, like SHIPMENTS_PIPE)
   -> RAW.NEWS_ARTICLES (VALUE variant, FILE_NAME, LOADED_AT)
   -> CURATED.NEWS_AI       dynamic table: AI_COMPLETE(llama3.1-8b, JSON schema) + AI_SENTIMENT   <- the only LLM step
   -> CURATED.NEWS_SIGNALS  dynamic table: parse JSON -> SIGNAL, CONFIDENCE, RATIONALE, KEY_FACTORS, SENTIMENT
@@ -21,20 +21,29 @@ Files under `market_intel/news/TEST/` (smoke tests) land in RAW but are excluded
 ## Demo
 ```
 source ~/.snowflake/sf-data-mesh.env
+# NEWS_PIPE is PAUSED by default: unpause first (as MARKET_INTEL_ENGINEER)
+ALTER PIPE MARKET_INTEL_DB.RAW.NEWS_PIPE SET PIPE_EXECUTION_PAUSED = FALSE;
+SELECT SYSTEM$PIPE_STATUS('MARKET_INTEL_DB.RAW.NEWS_PIPE');  # expect executionState RUNNING
 .venv/bin/python scripts/fetch_news.py --per-company 10      # or --dry-run first
 # wait ~30-45 s for the pipe: SELECT SYSTEM$PIPE_STATUS('MARKET_INTEL_DB.RAW.NEWS_PIPE');  (pendingFileCount 0)
 scripts/demo_market_intel.sh resume                          # or: refresh (one manual pass, no schedule)
 SELECT TICKER, TITLE, SIGNAL, CONFIDENCE, SENTIMENT, RATIONALE FROM MARKET_INTEL_DB.PRODUCT.NEWS_SIGNALS ORDER BY LOADED_AT DESC;
 SELECT * FROM MARKET_INTEL_DB.PRODUCT.NEWS_ALERTS;
 scripts/demo_market_intel.sh suspend                         # ALWAYS
+ALTER PIPE MARKET_INTEL_DB.RAW.NEWS_PIPE SET PIPE_EXECUTION_PAUSED = TRUE;   # ALWAYS, after the suspend
 scripts/demo_market_intel.sh status                          # expect SUSPENDED x3
 ```
+While the pipe is paused, S3 event notifications are retained for about 14 days, and `ALTER PIPE MARKET_INTEL_DB.RAW.NEWS_PIPE REFRESH`
+loads older staged files that were missed.
+
 `demo_market_intel.sh`: `resume` (NEWS_AI -> NEWS_SIGNALS -> NEWS_ALERTS), `refresh` (one manual refresh each, in order),
 `suspend` (reverse order, idempotent), `status` (scheduling state, refresh mode, last refresh action/state per DT).
 If `resume` or `refresh` fails partway, the script suspends all three before exiting non-zero (test hook:
 `DEMO_MI_FAIL_AT=2 scripts/demo_market_intel.sh resume` forces the 2nd statement to fail).
 
 ## Cost notes
+- **Dedupe limit.** Re-fetching is idempotent only within Snowpipe's 14-day load history: each upload has a new body (`fetched_at`) and the feed covers `when:30d`, so an article re-fetched more than 14 days after its first load can add a second RAW row -> a second LLM call, a DUPLICATE_COUNT quality breach and duplicate alerts.
+- **Fresh deploys.** V1.1.0 creates each DT active and suspends it in the next statement; if a fresh deploy failed between the two, a DT would stay scheduled and initialise against RAW (LLM calls). Check `scripts/demo_market_intel.sh status` after any fresh deploy of market_intel.
 - The LLM runs **only in NEWS_AI**, and incrementally: each new RAW row is sent to `AI_COMPLETE` once. Resumed DTs with no
   new rows still wake `WH_MARKET_INTEL` for a `NO_DATA` refresh check every minute, hence: suspend after a demo.
 - **NEVER `CREATE OR REPLACE` NEWS_AI** (or re-run a migration that does): the table re-initialises and every RAW row is

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Fetch latest Google News RSS items per company and upload one JSON object per article to S3 (market_intel/news/).
 
-Env: S3_BUCKET_NAME, AWS_PROFILE (not needed with --dry-run). Keys are link-hash based, so reruns overwrite, not duplicate.
+Env: S3_BUCKET_NAME, AWS_PROFILE (not needed with --dry-run). Keys are link-hash based, so reruns overwrite, not duplicate -
+but only within Snowpipe's 14-day load history: each upload has a new body (fetched_at), so an article re-fetched >14 days
+after its first load can add a second RAW row (second LLM call, DUPLICATE_COUNT breach, duplicate alerts); feed is when:30d.
 Exit 1 only if every ticker failed.
 """
 import argparse
