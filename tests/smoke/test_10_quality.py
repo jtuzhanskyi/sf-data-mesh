@@ -51,3 +51,43 @@ def test_rule_without_result_is_not_breach(sf):
         assert rows == [(None,)]
     finally:
         sf("DELETE FROM PLATFORM_DB.CONTRACTS.CONTRACT_RULES WHERE PRODUCT = 'zz_test'")
+
+
+def _count(sf, product):
+    return sf(f"SELECT COUNT(*) FROM PLATFORM_DB.MONITORING.DATA_QUALITY WHERE PRODUCT='{product}'")[0][0]
+
+
+def test_sales_checks_end_to_end(sf):
+    sf("CALL SALES_DB.CURATED.SP_BUILD_MART()", role="SALES_ENGINEER")
+    assert sf("CALL SALES_DB.CURATED.SP_RUN_QUALITY_CHECKS()", role="SALES_ENGINEER")[0][0] == "5 checks"
+    rows = sf("SELECT METRIC, IS_BREACH FROM PLATFORM_DB.MONITORING.DATA_QUALITY WHERE PRODUCT='sales_daily_revenue'")
+    assert len(rows) == 5 and all(b is False for _, b in rows), rows
+
+
+def test_repeated_run_keeps_one_row_per_rule(sf):
+    sf("CALL SALES_DB.CURATED.SP_RUN_QUALITY_CHECKS()", role="SALES_ENGINEER")
+    sf("CALL SALES_DB.CURATED.SP_RUN_QUALITY_CHECKS()", role="SALES_ENGINEER")
+    assert _count(sf, "sales_daily_revenue") == 5
+
+
+def test_customer_checks_run(sf):
+    assert sf("SELECT COUNT(*) FROM CUSTOMER_DB.CURATED.MART_CUSTOMER_PROFILE", role="CUSTOMER_ENGINEER")[0][0] > 0
+    assert sf("CALL CUSTOMER_DB.CURATED.SP_RUN_QUALITY_CHECKS()", role="CUSTOMER_ENGINEER")[0][0] == "3 checks"
+    rows = sf("SELECT METRIC, IS_BREACH FROM PLATFORM_DB.MONITORING.DATA_QUALITY WHERE PRODUCT='customer_profile'")
+    assert len(rows) == 3 and all(b is False for _, b in rows), rows
+
+
+@pytest.mark.parametrize("domain,name,table", [
+    ("sales", "sales_daily_revenue", "SALES_DB.CURATED.MART_DAILY_REVENUE"),
+    ("customer", "customer_profile", "CUSTOMER_DB.CURATED.MART_CUSTOMER_PROFILE"),
+])
+def test_product_tags_match_contract(sf, domain, name, table):
+    c = _contract(domain, name)
+    get = lambda tag: sf(f"SELECT SYSTEM$GET_TAG('PLATFORM_DB.GOVERNANCE.{tag}', '{table}', 'TABLE')")[0][0]
+    assert (get("DOMAIN"), get("DATA_OWNER"), get("PRODUCT_TIER")) == (c["domain"], c["owner"], c["tier"])
+
+
+def test_quality_task_suspended_and_chained(sf):
+    rows = sf("SHOW TASKS LIKE 'T_QUALITY_CHECK' IN SCHEMA SALES_DB.CURATED", role="SALES_ENGINEER")
+    assert len(rows) == 1 and rows[0][10] == "suspended"
+    assert "T_BUILD_MART" in rows[0][9]

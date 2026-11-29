@@ -1,0 +1,5 @@
+-- Runs the contract-generated checks after each mart build. Created SUSPENDED (credit protection).
+CREATE OR REPLACE TASK SALES_DB.CURATED.T_QUALITY_CHECK
+  WAREHOUSE = WH_SALES
+  AFTER SALES_DB.CURATED.T_BUILD_MART
+AS CALL SALES_DB.CURATED.SP_RUN_QUALITY_CHECKS();

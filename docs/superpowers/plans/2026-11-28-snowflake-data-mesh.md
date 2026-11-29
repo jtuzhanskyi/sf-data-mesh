@@ -319,7 +319,7 @@ def test_secondary_roles_disabled(sf):
 
 ### Task 10: DMFs, quality monitoring view, contract registry (Sales product)
 
-> **Standard-edition note:** DMFs are unavailable (`CREATE DATA METRIC FUNCTION` → "Unsupported feature"). Re-plan before starting: contract-driven SQL checks writing a results table instead.
+> **SUPERSEDED (Standard edition):** DMFs are unavailable. Implemented as `2026-11-29-task10-quality-standard.md` (complete).
 
 **Files:**
 - Create: `migrations/sales/V1.2.0__dmf.sql`, `migrations/platform/V1.0.0__monitoring.sql`, `migrations/platform/R__contract_registry.sql`, `tests/smoke/test_10_quality.py`

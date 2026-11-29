@@ -52,7 +52,7 @@ def test_table_tags(sf):
     get = lambda tag, obj, dom: _scalar(sf, f"SELECT SYSTEM$GET_TAG('{gov}.{tag}', '{obj}', '{dom}')")
     assert get("DOMAIN", tbl, "TABLE") == "CUSTOMER"
     assert get("DATA_OWNER", tbl, "TABLE") == "customer-team"
-    assert get("PRODUCT_TIER", tbl, "TABLE") == "GOLD"
+    assert get("PRODUCT_TIER", tbl, "TABLE") == "SILVER"
     assert get("PII", f"{tbl}.PHONE", "COLUMN") == "CONTACT"
     assert get("PII", f"{tbl}.ADDRESS", "COLUMN") == "CONTACT"
     assert get("PII", f"{tbl}.CUSTOMER_NAME", "COLUMN") == "IDENTIFIER"

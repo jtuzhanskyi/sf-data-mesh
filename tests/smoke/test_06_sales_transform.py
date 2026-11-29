@@ -45,7 +45,7 @@ def test_product_view_shape(sf):
 def test_task_graph_exists_and_is_suspended(sf):
     rows = _q(sf, f"SHOW TASKS IN DATABASE {DB}")
     names = {r[1]: r for r in rows}
-    assert set(names) == {"T_ROOT", "T_LOAD_RAW", "T_MERGE_CURATED", "T_BUILD_MART", "T_FINALIZE"}
+    assert set(names) == {"T_ROOT", "T_LOAD_RAW", "T_MERGE_CURATED", "T_BUILD_MART", "T_QUALITY_CHECK", "T_FINALIZE"}
     # SHOW TASKS columns: created_on, name, id, database_name, schema_name, owner, comment,
     # warehouse, schedule, predecessors, state, ...
     assert all(r[10] == "suspended" for r in rows), [(r[1], r[10]) for r in rows]
