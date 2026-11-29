@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs schemachange per target, in fixed order. Terraform must already be applied.
-# Env: SNOWFLAKE_ORGANIZATION_NAME, SNOWFLAKE_ACCOUNT_NAME, SNOWFLAKE_PRIVATE_KEY_PATH, [SNOWFLAKE_USER]
+# Env: S3_BUCKET_NAME (Sales order-events stage URL), SNOWFLAKE_ORGANIZATION_NAME, SNOWFLAKE_ACCOUNT_NAME, SNOWFLAKE_PRIVATE_KEY_PATH, [SNOWFLAKE_USER]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -22,6 +22,7 @@ for t in $TARGETS; do
     --snowflake-private-key-path "${SNOWFLAKE_PRIVATE_KEY_PATH}" \
     --snowflake-role "$role" \
     --snowflake-warehouse "$wh" \
+    --vars "{\"s3_bucket\": \"${S3_BUCKET_NAME:-unset}\"}" \
     --change-history-table "$db.SCHEMACHANGE.CHANGE_HISTORY_$upper" \
     --schemachange-create-change-history-table
 done
