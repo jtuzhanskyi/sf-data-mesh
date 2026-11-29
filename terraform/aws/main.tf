@@ -1,6 +1,7 @@
 locals {
   prefix           = "sales/order_events"
   shipments_prefix = "sales/shipments"
+  news_prefix      = "market_intel/news"
 }
 
 resource "aws_s3_bucket" "events" {
@@ -86,4 +87,54 @@ resource "aws_s3_bucket_notification" "events" {
     events        = ["s3:ObjectCreated:*"]
     filter_prefix = "${local.shipments_prefix}/"
   }
+
+  # market intel news: Snowpipe auto-ingest (creates only)
+  queue {
+    queue_arn     = var.snowflake_sqs_arn
+    events        = ["s3:ObjectCreated:*"]
+    filter_prefix = "${local.news_prefix}/"
+  }
+}
+
+# Separate role for the MARKET_INTEL integration: read-only on the news prefix only (mesh isolation from Sales).
+data "aws_iam_policy_document" "market_intel_trust" {
+  statement {
+    actions = ["sts:AssumeRole"]
+    principals {
+      type        = "AWS"
+      identifiers = [var.market_intel_iam_user_arn]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "sts:ExternalId"
+      values   = [var.market_intel_external_id]
+    }
+  }
+}
+
+resource "aws_iam_role" "market_intel" {
+  name               = var.market_intel_role_name
+  assume_role_policy = data.aws_iam_policy_document.market_intel_trust.json
+}
+
+data "aws_iam_policy_document" "market_intel_read" {
+  statement {
+    actions   = ["s3:GetObject", "s3:GetObjectVersion"]
+    resources = ["${aws_s3_bucket.events.arn}/${local.news_prefix}/*"]
+  }
+  statement {
+    actions   = ["s3:ListBucket"]
+    resources = [aws_s3_bucket.events.arn]
+    condition {
+      test     = "StringLike"
+      variable = "s3:prefix"
+      values   = ["${local.news_prefix}/*"]
+    }
+  }
+}
+
+resource "aws_iam_role_policy" "market_intel_read" {
+  name   = "read-market-intel-news"
+  role   = aws_iam_role.market_intel.id
+  policy = data.aws_iam_policy_document.market_intel_read.json
 }

@@ -5,3 +5,7 @@ output "bucket_name" {
 output "role_arn" {
   value = aws_iam_role.snowflake.arn
 }
+
+output "market_intel_role_arn" {
+  value = aws_iam_role.market_intel.arn
+}
