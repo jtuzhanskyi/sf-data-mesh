@@ -66,13 +66,13 @@ resource "aws_iam_role_policy" "read" {
   policy = data.aws_iam_policy_document.read.json
 }
 
-# Auto-refresh of the external table: S3 events -> Snowflake-owned SQS queue (only once its ARN is known).
+# Auto-refresh of the external table (creates AND removals, so deleted files leave its file list): S3 events -> Snowflake-owned SQS queue (only once its ARN is known).
 resource "aws_s3_bucket_notification" "events" {
   count  = var.snowflake_sqs_arn == "" ? 0 : 1
   bucket = aws_s3_bucket.events.id
   queue {
     queue_arn     = var.snowflake_sqs_arn
-    events        = ["s3:ObjectCreated:*"]
+    events        = ["s3:ObjectCreated:*", "s3:ObjectRemoved:*"]
     filter_prefix = "${local.prefix}/"
   }
 }

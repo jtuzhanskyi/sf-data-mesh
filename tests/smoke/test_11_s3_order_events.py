@@ -162,3 +162,14 @@ def test_events_without_customer_are_excluded(sf):
     shown = sf(f"SELECT SUM(EVENT_COUNT) FROM {BY_NATION}", role=MKT)[0][0]
     with_customer = sf(f"SELECT COUNT(*) FROM {VIEW} WHERE CUSTOMER_KEY IS NOT NULL", role=MKT)[0][0]
     assert 0 < shown <= with_customer
+
+
+# ---------------- final-review fixes ----------------
+def test_bucket_notification_covers_creates_and_removals():
+    """Deleted files must leave the external table's file list too, or queries fail on missing remote files."""
+    boto3 = pytest.importorskip("boto3")
+    if boto3.Session().get_credentials() is None or not os.environ.get("S3_BUCKET_NAME"):
+        pytest.skip("no AWS credentials / S3_BUCKET_NAME")
+    cfg = boto3.client("s3").get_bucket_notification_configuration(Bucket=os.environ["S3_BUCKET_NAME"])
+    events = {e for q in cfg.get("QueueConfigurations", []) for e in q["Events"]}
+    assert {"s3:ObjectCreated:*", "s3:ObjectRemoved:*"} <= events, events

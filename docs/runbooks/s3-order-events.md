@@ -15,6 +15,7 @@ Human prerequisite: `bootstrap/04_storage_integration.sql` (CREATE INTEGRATION t
    export TF_VAR_bucket_name="$S3_BUCKET_NAME"
    export TF_VAR_snowflake_iam_user_arn="$(terraform -chdir=terraform output -raw s3_integration_iam_user_arn)"
    export TF_VAR_snowflake_external_id="$(terraform -chdir=terraform output -raw s3_integration_external_id)"
+   export TF_VAR_snowflake_sqs_arn=<notification_channel from step 4>   # keep it in the env file; if unset, apply DESTROYS the bucket notification (auto-refresh stops silently)
    terraform -chdir=terraform/aws apply
    ```
 3. **Migrations** (stage, file format, external table): `scripts/deploy_migrations.sh`.
@@ -29,3 +30,7 @@ Snowflake issues a new IAM user ARN and external ID: re-run steps 1-2 (the AWS t
   `storage_allowed_locations` differs from the stage URL.
 - `Integration ... does not exist or not authorized`: SALES_ENGINEER lacks USAGE (Terraform grant in `s3_integration.tf`).
 - New files not visible: auto-refresh not wired (step 4) or lag; `ALTER EXTERNAL TABLE ... REFRESH` forces it.
+
+## Freshness gate
+`sales_order_events` is fed on demand (`scripts/upload_order_events.py`), so its FRESHNESS rule (30 days on `EVENT_TS`) will breach 30 days after the
+newest uploaded event; the smoke suite deliberately does not fail the deploy on that rule for this product. Re-upload before a demo.
