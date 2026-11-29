@@ -161,7 +161,8 @@
       "enum": [
         "SALES",
         "CUSTOMER",
-        "MARKETING"
+        "MARKETING",
+        "MARKET_INTEL"
       ],
       "title": "Domain",
       "type": "string"

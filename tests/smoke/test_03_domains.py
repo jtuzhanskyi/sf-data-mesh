@@ -7,6 +7,7 @@ PRODUCER_SCHEMAS = {"RAW", "CURATED", "PRODUCT", "SCHEMACHANGE", "PUBLIC", "INFO
 EXPECTED = {
     "SALES_DB": PRODUCER_SCHEMAS,
     "CUSTOMER_DB": PRODUCER_SCHEMAS,
+    "MARKET_INTEL_DB": PRODUCER_SCHEMAS,
     "MARKETING_DB": {"WORK", "REPORTING", "SCHEMACHANGE", "PUBLIC", "INFORMATION_SCHEMA"},
 }
 
@@ -16,7 +17,7 @@ def test_domain_schemas(sf, db):
     assert {r[1] for r in sf(f"SHOW SCHEMAS IN DATABASE {db}")} == EXPECTED[db]
 
 
-@pytest.mark.parametrize("d", ["SALES", "CUSTOMER", "MARKETING"])
+@pytest.mark.parametrize("d", ["SALES", "CUSTOMER", "MARKETING", "MARKET_INTEL"])
 def test_domain_warehouse(sf, d):
     row = sf(f"SHOW WAREHOUSES LIKE 'WH_{d}'")[0]
     assert row[3].replace("-", "").upper() == "XSMALL"

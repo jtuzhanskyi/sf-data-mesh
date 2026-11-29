@@ -41,8 +41,10 @@ def sf(_conn):
             # always reset: the warehouse must not carry over between tests/roles
             # Domain roles always get their own warehouse (no carry-over between tests); other roles
             # (SECURITYADMIN, capability roles, ...) may lack warehouse USAGE, so leave the session's.
-            domain = role.split("_")[0]
-            wh = warehouse or (f"WH_{domain}" if domain in ("SALES", "CUSTOMER", "MARKETING") else None)
+            domain = role.rsplit("_", 1)[0]
+            wh = warehouse or (
+                f"WH_{domain}" if domain in ("SALES", "CUSTOMER", "MARKETING", "MARKET_INTEL") else None
+            )
             if wh:
                 cur.execute(f"USE WAREHOUSE {wh}")
             cur.execute("USE SECONDARY ROLES NONE")

@@ -22,6 +22,20 @@ module "customer" {
   }
 }
 
+module "market_intel" {
+  source = "./modules/domain"
+  name   = "MARKET_INTEL"
+  # No sample-data reader; dynamic tables are operated by the engineer role (no TASK_OPERATOR).
+  capability_roles        = ["DQ_OPERATOR"]
+  extra_create_privileges = ["CREATE STAGE", "CREATE FILE FORMAT", "CREATE PIPE", "CREATE DYNAMIC TABLE"]
+  admin_user              = var.admin_user
+  deployer_user           = var.deployer_user
+  providers = {
+    snowflake          = snowflake
+    snowflake.security = snowflake.security
+  }
+}
+
 module "marketing" {
   source = "./modules/domain"
   name   = "MARKETING"

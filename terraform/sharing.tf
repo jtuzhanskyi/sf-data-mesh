@@ -10,3 +10,9 @@ resource "snowflake_grant_database_role" "marketing_reads_customer" {
   database_role_name = module.customer.product_reader_role
   parent_role_name   = module.marketing.engineer_role
 }
+
+resource "snowflake_grant_database_role" "marketing_reads_market_intel" {
+  provider           = snowflake.security
+  database_role_name = module.market_intel.product_reader_role
+  parent_role_name   = module.marketing.engineer_role
+}

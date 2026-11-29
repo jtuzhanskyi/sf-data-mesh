@@ -38,7 +38,7 @@ class Contract(_Strict):
     apiVersion: Literal["v1"]
     kind: Literal["DataProduct"]
     name: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
-    domain: Literal["SALES", "CUSTOMER", "MARKETING"]
+    domain: Literal["SALES", "CUSTOMER", "MARKETING", "MARKET_INTEL"]
     owner: str = Field(pattern=r"^[a-z][a-z0-9-]*$")
     version: str = Field(pattern=r"^\d+\.\d+\.\d+$")
     description: str
