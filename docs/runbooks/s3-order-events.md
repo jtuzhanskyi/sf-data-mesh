@@ -1,0 +1,31 @@
+# Runbook: S3 order events (Sales external table)
+
+No identifiers here: account ID, bucket name and profile live in `~/.snowflake/sf-data-mesh.env` (outside the repo).
+
+## Env (one-time)
+`AWS_PROFILE=sf-mesh` (dedicated sandbox account, never the default profile), `AWS_REGION=eu-central-1`,
+`TF_VAR_aws_account_id`, `TF_VAR_s3_bucket_name`, `S3_BUCKET_NAME` (same value as the bucket name).
+Human prerequisite: `bootstrap/04_storage_integration.sql` (CREATE INTEGRATION to PLATFORM_ADMIN).
+
+## Apply order
+1. **Snowflake root** (creates `SALES_S3_INT` with a *computed* role ARN, so the role need not exist yet):
+   `export SNOWFLAKE_PRIVATE_KEY="$(cat $SNOWFLAKE_PRIVATE_KEY_PATH)"; terraform -chdir=terraform apply`
+2. **AWS root** (bucket + role; trust needs the integration's IAM user and external ID):
+   ```
+   export TF_VAR_bucket_name="$S3_BUCKET_NAME"
+   export TF_VAR_snowflake_iam_user_arn="$(terraform -chdir=terraform output -raw s3_integration_iam_user_arn)"
+   export TF_VAR_snowflake_external_id="$(terraform -chdir=terraform output -raw s3_integration_external_id)"
+   terraform -chdir=terraform/aws apply
+   ```
+3. **Migrations** (stage, file format, external table): `scripts/deploy_migrations.sh`.
+4. **Auto-refresh**: `SHOW EXTERNAL TABLES LIKE 'ORDER_EVENTS_EXT' IN SCHEMA SALES_DB.RAW` -> `notification_channel`, then
+   `TF_VAR_snowflake_sqs_arn=<that ARN> terraform -chdir=terraform/aws apply` (adds the bucket notification).
+
+## If the integration is recreated
+Snowflake issues a new IAM user ARN and external ID: re-run steps 1-2 (the AWS trust policy is updated in place).
+
+## Troubleshooting
+- `Access Denied` on `LIST @stage`: trust policy ARN/external ID stale (re-run step 2), or the prefix in
+  `storage_allowed_locations` differs from the stage URL.
+- `Integration ... does not exist or not authorized`: SALES_ENGINEER lacks USAGE (Terraform grant in `s3_integration.tf`).
+- New files not visible: auto-refresh not wired (step 4) or lag; `ALTER EXTERNAL TABLE ... REFRESH` forces it.
