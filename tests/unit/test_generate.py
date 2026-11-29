@@ -4,7 +4,7 @@ import pytest
 import yaml
 from pydantic import ValidationError
 
-from tools.contracts.generate import generate, render_checks_sql, render_registry_sql
+from tools.contracts.generate import generate, render_checks_sql, render_domain_checks_sql, render_registry_sql
 from tools.contracts.model import Contract, load
 
 ROOT = Path(__file__).resolve().parents[2] / "contracts"
@@ -60,3 +60,38 @@ def test_free_strings_rejected(mutate):
     mutate(d)
     with pytest.raises(ValidationError):
         Contract.model_validate(d)
+
+
+OTHER = SALES.model_copy(update={"name": "other_product", "object": "SALES_DB.PRODUCT.OTHER_PRODUCT"})
+
+
+def test_domain_checks_include_every_contract():
+    sql = render_domain_checks_sql("SALES", [OTHER, SALES])
+    assert sql.count(INSERT) == 10
+    assert "'sales_daily_revenue'" in sql and "'other_product'" in sql
+    assert "RETURN '10 checks'" in sql
+    assert sql.count("CREATE OR REPLACE PROCEDURE SALES_DB.CURATED.SP_RUN_QUALITY_CHECKS()") == 1
+    assert render_domain_checks_sql("SALES", [SALES, OTHER]) == sql  # order-independent
+
+
+def test_single_contract_domain_output_unchanged():
+    assert render_domain_checks_sql("SALES", [SALES]) == render_checks_sql(SALES)
+
+
+def test_generate_one_file_per_domain(tmp_path):
+    src = tmp_path / "contracts"
+    for d in ("sales", "customer"):
+        (src / d).mkdir(parents=True)
+    (src / "customer" / "customer_profile.yaml").write_text((ROOT / "customer" / "customer_profile.yaml").read_text())
+    (src / "sales" / "sales_daily_revenue.yaml").write_text((ROOT / "sales" / "sales_daily_revenue.yaml").read_text())
+    extra = yaml.safe_load((ROOT / "sales" / "sales_daily_revenue.yaml").read_text())
+    extra.update(name="other_product", object="SALES_DB.PRODUCT.OTHER_PRODUCT")
+    (src / "sales" / "other_product.yaml").write_text(yaml.safe_dump(extra))
+    out = tmp_path / "out"
+    written = generate(src, out, check=False)
+    assert sorted(written) == [
+        "migrations/customer/R__quality_checks.sql",
+        "migrations/platform/R__contract_registry.sql",
+        "migrations/sales/R__quality_checks.sql",
+    ]
+    assert (out / "migrations/sales/R__quality_checks.sql").read_text().count(INSERT) == 10

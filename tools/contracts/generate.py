@@ -27,19 +27,30 @@ def _value_sql(r: QualityRule, obj: str) -> str:
     raise ValueError(f"unsupported metric {r.metric}")
 
 
-def render_checks_sql(c: Contract) -> str:
-    inserts = "\n".join(
+def _inserts(c: Contract) -> str:
+    return "\n".join(
         f"  INSERT INTO {RESULTS} (PRODUCT, METRIC, COLUMN_NAME, VALUE, CHECKED_AT)\n"
         f"    SELECT '{c.name}', '{r.metric}', '{_label(r)}', {_value_sql(r, c.object)}, CURRENT_TIMESTAMP()\n"
         f"    FROM {c.object};"
         for r in c.quality
     )
+
+
+def render_domain_checks_sql(domain: str, contracts: list[Contract]) -> str:
+    """One SP_RUN_QUALITY_CHECKS() per domain, covering every contract of that domain (sorted by name)."""
+    cs = sorted(contracts, key=lambda c: c.name)
+    total = sum(len(c.quality) for c in cs)
+    inserts = "\n".join(_inserts(c) for c in cs)
     return (
         f"{HEADER}"
-        f"CREATE OR REPLACE PROCEDURE {c.domain}_DB.CURATED.SP_RUN_QUALITY_CHECKS()\n"
+        f"CREATE OR REPLACE PROCEDURE {domain}_DB.CURATED.SP_RUN_QUALITY_CHECKS()\n"
         "RETURNS VARCHAR\nLANGUAGE SQL\nEXECUTE AS OWNER\nAS\n$$\nBEGIN\n"
-        f"{inserts}\n  RETURN '{len(c.quality)} checks';\nEND;\n$$;\n"
+        f"{inserts}\n  RETURN '{total} checks';\nEND;\n$$;\n"
     )
+
+
+def render_checks_sql(c: Contract) -> str:
+    return render_domain_checks_sql(c.domain, [c])
 
 
 def _num(v: int | None) -> str:
@@ -75,8 +86,12 @@ def render_registry_sql(contracts: list[Contract]) -> str:
 def generate(contracts_dir: Path, repo_root: Path, check: bool) -> list[str]:
     """Write (or, with check=True, only compare) generated files. Returns repo-relative paths touched/differing."""
     contracts = [load(p) for p in sorted(Path(contracts_dir).rglob("*.yaml"))]
+    by_domain: dict[str, list[Contract]] = {}
+    for c in contracts:
+        by_domain.setdefault(c.domain, []).append(c)
     outputs = {
-        f"migrations/{c.domain.lower()}/R__quality_checks.sql": render_checks_sql(c) for c in contracts
+        f"migrations/{d.lower()}/R__quality_checks.sql": render_domain_checks_sql(d, cs)
+        for d, cs in by_domain.items()
     }
     outputs["migrations/platform/R__contract_registry.sql"] = render_registry_sql(contracts)
     changed: list[str] = []
